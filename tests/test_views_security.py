@@ -7,11 +7,11 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.views import (
-    JellyHAImageView,
-    JellyHAStreamView,
-    JellyHASubtitleView,
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.views import (
+    EmbyHAImageView,
+    EmbyHAStreamView,
+    EmbyHASubtitleView,
 )
 
 
@@ -21,16 +21,16 @@ class TestViewsSecurity(unittest.IsolatedAsyncioTestCase):
         self.mock_entry = MagicMock()
         self.mock_entry.entry_id = "01KMBE8QY54E8PPTNKYYD3FXGT"
         self.mock_client = MagicMock()
-        self.mock_client.server_url = "http://jellyfin.local:8096"
+        self.mock_client.server_url = "http://emby.local:8096"
         self.mock_client._headers = {"X-Emby-Token": "secret"}
         self.mock_client._api_key = "secret"
         self.mock_client.session = MagicMock()
         self.mock_entry.runtime_data.library._api = self.mock_client
         self.hass.config_entries.async_get_entry.return_value = self.mock_entry
 
-        self.image_view = JellyHAImageView(self.hass)
-        self.stream_view = JellyHAStreamView(self.hass)
-        self.subtitle_view = JellyHASubtitleView(self.hass)
+        self.image_view = EmbyHAImageView(self.hass)
+        self.stream_view = EmbyHAStreamView(self.hass)
+        self.subtitle_view = EmbyHASubtitleView(self.hass)
 
     def _authenticated_request(self, query=None, headers=None):
         req = MagicMock()
@@ -40,7 +40,7 @@ class TestViewsSecurity(unittest.IsolatedAsyncioTestCase):
         req.headers = headers or {}
         return req
 
-    # --- JellyHAImageView Tests ---
+    # --- EmbyHAImageView Tests ---
 
     async def test_image_view_rejects_invalid_entry_id(self):
         req = self._authenticated_request()
@@ -99,7 +99,7 @@ class TestViewsSecurity(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resp.text, "Image proxy error")
         self.assertNotIn("sensitive internal", resp.text)
 
-    # --- JellyHAStreamView Tests ---
+    # --- EmbyHAStreamView Tests ---
 
     async def test_stream_view_rejects_invalid_entry_id(self):
         req = self._authenticated_request()
@@ -147,7 +147,7 @@ class TestViewsSecurity(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resp.text, "Stream proxy error")
         self.assertNotIn("database token leakage", resp.text)
 
-    # --- JellyHASubtitleView Tests ---
+    # --- EmbyHASubtitleView Tests ---
 
     async def test_subtitle_view_rejects_invalid_entry_id(self):
         req = self._authenticated_request()

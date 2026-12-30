@@ -9,12 +9,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.hls_manager import HlsSessionManager
-from custom_components.jellyha.media_strategy import (
+from custom_components.embyha.hls_manager import HlsSessionManager
+from custom_components.embyha.media_strategy import (
     MediaStrategy,
     async_resolve_cast_playback,
 )
-from custom_components.jellyha.views import JellyHAHlsView
+from custom_components.embyha.views import EmbyHAHlsView
 
 
 class _FakeHttpResp:
@@ -81,7 +81,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
             "container": "mkv",
         }
         gen1 = MediaStrategy.get_playback_info(
-            "http://jellyfin:8096",
+            "http://emby:8096",
             "secret_key",
             "71bc8b3e598d0e79e42a7057d43cfdf9",
             hevc_media,
@@ -96,7 +96,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
         self.assertIn("TranscodingMaxAudioChannels=2", gen1["media_url"])
 
         gen2 = MediaStrategy.get_playback_info(
-            "http://jellyfin:8096",
+            "http://emby:8096",
             "secret_key",
             "71bc8b3e598d0e79e42a7057d43cfdf9",
             hevc_media,
@@ -116,7 +116,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
             "container": "mp4",
         }
         direct = MediaStrategy.get_playback_info(
-            "http://jellyfin:8096",
+            "http://emby:8096",
             "secret_key",
             "71bc8b3e598d0e79e42a7057d43cfdf9",
             compat_h264,
@@ -134,7 +134,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
             "container": "flac",
         }
         audio_info = MediaStrategy.get_playback_info(
-            "http://jellyfin:8096",
+            "http://emby:8096",
             "secret_key",
             "71bc8b3e598d0e79e42a7057d43cfdf9",
             flac_audio,
@@ -146,7 +146,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
         self.assertIn("Static=false", audio_info["media_url"])
 
     async def test_async_resolve_cast_playback_proxies_gen1_progressive_mp4_without_api_key(self):
-        """Gen 1 progressive stream.mp4 routes through tokenized JellyHAHlsView with zero key leakage."""
+        """Gen 1 progressive stream.mp4 routes through tokenized EmbyHAHlsView with zero key leakage."""
         mock_hass = MagicMock()
         mock_hass.data = {}
 
@@ -156,7 +156,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
         mock_hass.async_add_executor_job = AsyncMock(side_effect=run_executor)
 
         mock_api = MagicMock()
-        mock_api._server_url = "http://jellyfin.local:8096"
+        mock_api._server_url = "http://emby.local:8096"
         mock_api._api_key = "SUPER_SECRET_KEY"
 
         item_id = "71bc8b3e598d0e79e42a7057d43cfdf9"
@@ -185,16 +185,16 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
             )
 
         self.assertEqual(res["content_type"], "video/mp4")
-        self.assertTrue(res["media_url"].startswith("/api/jellyha/hls/"))
+        self.assertTrue(res["media_url"].startswith("/api/embyha/hls/"))
         self.assertIn(f"/Videos/{item_id}/stream.mp4", res["media_url"])
         self.assertIn("Static=false", res["media_url"])
         self.assertNotIn("SUPER_SECRET_KEY", res["media_url"])
 
     async def test_hls_view_progressive_mp4_strips_range_and_touches_session(self):
-        """JellyHAHlsView strips Range on Static=false progressive MP4 and touches session per chunk."""
+        """EmbyHAHlsView strips Range on Static=false progressive MP4 and touches session per chunk."""
         mock_hass = MagicMock()
         manager = HlsSessionManager(mock_hass)
-        mock_hass.data = {"jellyha": {"hls_manager": manager}}
+        mock_hass.data = {"embyha": {"hls_manager": manager}}
 
         item_id = "71bc8b3e598d0e79e42a7057d43cfdf9"
         captured_headers = {}
@@ -230,13 +230,13 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
             item_id=item_id,
             play_session_id="ps_gen1",
             media_source_id=item_id,
-            server_url="http://jellyfin.local:8096",
+            server_url="http://emby.local:8096",
             api_key="tok",
             api=mock_api,
         )
         hls_sess.touch = MagicMock(wraps=hls_sess.touch)
 
-        view = JellyHAHlsView(mock_hass)
+        view = EmbyHAHlsView(mock_hass)
 
         # Progressive GET with incoming Range header
         mock_req = MagicMock()
@@ -248,7 +248,7 @@ class TestChromecastGen1AutoDetectAndProgressiveMp4(unittest.IsolatedAsyncioTest
         mock_stream_resp.prepare = AsyncMock()
         mock_stream_resp.write = AsyncMock()
 
-        with patch("custom_components.jellyha.views.web.StreamResponse", return_value=mock_stream_resp):
+        with patch("custom_components.embyha.views.web.StreamResponse", return_value=mock_stream_resp):
             await view.get(mock_req, hls_sess.token, f"Videos/{item_id}/stream.mp4")
 
         self.assertNotIn("Range", captured_headers)

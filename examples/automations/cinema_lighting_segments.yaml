@@ -1,5 +1,5 @@
 # ==============================================================================
-# JellyHA Automation Example: Cinema Lighting by Media Segment
+# EmbyHA Automation Example: Cinema Lighting by Media Segment
 # ==============================================================================
 # Description:
 #   Synchronizes your room lighting with media playback and chapter/segment transitions:
@@ -8,24 +8,24 @@
 #     - When media stops or session ends: Turns lights back up to 100%
 #
 # Requirements:
-#   - JellyHA v1.3.0+
+#   - EmbyHA v1.3.0+
 #   - Light entity (e.g. light.living_room)
 # ==============================================================================
 
-alias: "JellyHA: Cinema Lighting Experience"
+alias: "EmbyHA: Cinema Lighting Experience"
 description: "Dynamically adjust lights based on movie playback and credit/outro segments"
 mode: restart
 
 trigger:
   # 1. Playback started or resumed
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.embyha_admin # Preferred in v1.3.0+ (or legacy sensor.embyha_now_playing_admin)
     to: "playing"
     id: "media_playing"
 
   # 2. Credits / Outro started
   - trigger: event
-    event_type: jellyha_event
+    event_type: embyha_event
     event_data:
       type: media_segment_change
       segment_type: Outro
@@ -34,13 +34,13 @@ trigger:
 
   # 3. Playback paused
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.embyha_admin # Preferred in v1.3.0+ (or legacy sensor.embyha_now_playing_admin)
     to: "paused"
     id: "media_paused"
 
   # 4. Playback stopped or session closed
   - trigger: event
-    event_type: jellyha_event
+    event_type: embyha_event
     event_data:
       type: media_stop
     id: "media_stopped"

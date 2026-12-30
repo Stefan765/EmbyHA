@@ -1,4 +1,4 @@
-"""Unit tests for the jellyha.scan_library action."""
+"""Unit tests for the embyha.scan_library action."""
 import asyncio
 import os
 import sys
@@ -10,11 +10,11 @@ import tests.ha_mock  # noqa: F401
 
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.jellyha import services
-from custom_components.jellyha.api import (
-    JellyfinApiClient,
-    JellyfinAuthError,
-    JellyfinConnectionError,
+from custom_components.embyha import services
+from custom_components.embyha.api import (
+    EmbyApiClient,
+    EmbyAuthError,
+    EmbyConnectionError,
 )
 
 MOVIES = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
@@ -37,7 +37,7 @@ def _folders(**status):
 
 
 class TestScanLibrary(unittest.IsolatedAsyncioTestCase):
-    """Verify library selection, the Jellyfin request, waiting and errors."""
+    """Verify library selection, the Emby request, waiting and errors."""
 
     async def _scan(self, answers, **data):
         """Call the action; answers are the results of the polls after the first request."""
@@ -47,7 +47,7 @@ class TestScanLibrary(unittest.IsolatedAsyncioTestCase):
         hass.services.async_register = (
             lambda domain, service, func, **kwargs: registered.setdefault(service, func)
         )
-        api = JellyfinApiClient("http://jellyfin.local:8096", MagicMock(), "key")
+        api = EmbyApiClient("http://emby.local:8096", MagicMock(), "key")
         self.request = api._request = AsyncMock(
             side_effect=self._answer(answers)
         )
@@ -103,7 +103,7 @@ class TestScanLibrary(unittest.IsolatedAsyncioTestCase):
         await self._scan([_folders()], library_id="B1B1B1B1-B1B1-B1B1-B1B1-B1B1B1B1B1B1")
         self.assertEqual(self._scanned(), [SHOWS])
 
-    async def test_mixed_libraries_have_no_type_in_jellyfin(self):
+    async def test_mixed_libraries_have_no_type_in_emby(self):
         await self._scan([_folders()], library_type="mixed")
         self.assertEqual(self._scanned(), [MIXED])
 
@@ -154,14 +154,14 @@ class TestScanLibrary(unittest.IsolatedAsyncioTestCase):
     async def test_lost_connection_while_waiting_is_an_error(self):
         with self.assertRaisesRegex(HomeAssistantError, "server gone"):
             await self._scan(
-                [_folders(), _folders(movies="Active"), JellyfinConnectionError("server gone")],
+                [_folders(), _folders(movies="Active"), EmbyConnectionError("server gone")],
                 library_type="movies",
                 wait=True,
             )
         self.coordinator.async_refresh.assert_not_awaited()
 
     async def test_missing_rights_are_explained(self):
-        self.post_error = JellyfinAuthError("Access forbidden")
+        self.post_error = EmbyAuthError("Access forbidden")
         with self.assertRaisesRegex(HomeAssistantError, "administrator"):
             await self._scan([_folders()], library_type="movies")
 

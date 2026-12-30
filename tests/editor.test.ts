@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCardConfig } from '../src/shared/types';
 
 describe('Editor Config Mapping for Power & Volume', () => {
     it('correctly maps power and volume configuration fields', () => {
-        let currentConfig: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+        let currentConfig: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
         };
 
-        const updateConfig = (key: keyof JellyHANowPlayingCardConfig, value: unknown) => {
+        const updateConfig = (key: keyof EmbyHANowPlayingCardConfig, value: unknown) => {
             currentConfig = { ...currentConfig, [key]: value };
         };
 
@@ -32,9 +32,9 @@ describe('Editor Config Mapping for Power & Volume', () => {
     });
 
     it('handles defaults when toggles are switched', () => {
-        const config: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+        const config: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
         };
 
         const showPowerDefault = config.show_power_button !== false;
@@ -51,15 +51,15 @@ describe('Editor Config Mapping for Power & Volume', () => {
     });
 
     it('removes keys from config when cleared with undefined or empty string', () => {
-        let config: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+        let config: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             power_entity: 'switch.tv_power',
             power_state_entity: 'binary_sensor.tv_ping',
             volume_entity: 'media_player.soundbar'
         };
 
-        const updateConfig = (key: keyof JellyHANowPlayingCardConfig, value: unknown) => {
+        const updateConfig = (key: keyof EmbyHANowPlayingCardConfig, value: unknown) => {
             const next = { ...config };
             if (value === undefined || value === '') {
                 delete next[key];
@@ -82,13 +82,13 @@ describe('Editor Config Mapping for Power & Volume', () => {
     });
 
     it('correctly handles clear event where detail.value is undefined and target has old value', () => {
-        let config: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyha_lg',
+        let config: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.embyha_lg',
             power_entity: 'media_player.office_tv'
         };
 
-        const updateConfig = (key: keyof JellyHANowPlayingCardConfig, value: unknown) => {
+        const updateConfig = (key: keyof EmbyHANowPlayingCardConfig, value: unknown) => {
             const next = { ...config };
             if (value === undefined || value === '') {
                 delete next[key];
@@ -144,8 +144,8 @@ describe('Editor Config Mapping for Power & Volume', () => {
     });
 
     it('hides show_runtime on library card when media_type is TV Shows Only (series) and tv_content is Shows / Series (series)', async () => {
-        const { JellyHALibraryEditor } = await import('../src/editors/jellyha-library-editor');
-        const editor = new JellyHALibraryEditor();
+        const { EmbyHALibraryEditor } = await import('../src/editors/embyha-library-editor');
+        const editor = new EmbyHALibraryEditor();
 
         // 1. media_type = 'series' and tv_content = 'series' -> hidden
         (editor as any)._config = { media_type: 'series', tv_content: 'series' };
@@ -173,31 +173,31 @@ describe('Editor Config Mapping for Power & Volume', () => {
     });
 });
 
-describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
-    it('only allows configured JellyHA client devices and strictly excludes library browsers and user players', async () => {
-        const { JellyHALibraryEditor } = await import('../src/editors/jellyha-library-editor');
-        const editor = new JellyHALibraryEditor();
+describe('Library Card Editor - Emby Client Device Filtering', () => {
+    it('only allows configured EmbyHA client devices and strictly excludes library browsers and user players', async () => {
+        const { EmbyHALibraryEditor } = await import('../src/editors/embyha-library-editor');
+        const editor = new EmbyHALibraryEditor();
 
         editor.hass = {
             states: {
-                'media_player.jellyha_device_marko_s_s23': {
-                    entity_id: 'media_player.jellyha_device_marko_s_s23',
+                'media_player.embyha_device_marko_s_s23': {
+                    entity_id: 'media_player.embyha_device_marko_s_s23',
                     attributes: { friendly_name: "Device Marko's S23 (Findroid)", device_id: 'dev-123' },
                 },
-                'media_player.jellyha_hk1rbox_x50': {
-                    entity_id: 'media_player.jellyha_hk1rbox_x50',
+                'media_player.embyha_hk1rbox_x50': {
+                    entity_id: 'media_player.embyha_hk1rbox_x50',
                     attributes: { friendly_name: 'Device HK1RBOX-X50 (Wholphin)', device_id: 'dev-456' },
                 },
-                'media_player.jellyha_library_browser': {
-                    entity_id: 'media_player.jellyha_library_browser',
+                'media_player.embyha_library_browser': {
+                    entity_id: 'media_player.embyha_library_browser',
                     attributes: { friendly_name: 'Library Browser' },
                 },
-                'media_player.jellyha_music_cartoons_library_browser': {
-                    entity_id: 'media_player.jellyha_music_cartoons_library_browser',
+                'media_player.embyha_music_cartoons_library_browser': {
+                    entity_id: 'media_player.embyha_music_cartoons_library_browser',
                     attributes: { friendly_name: 'Library Browser' },
                 },
-                'media_player.jellyha_moonfin': {
-                    entity_id: 'media_player.jellyha_moonfin',
+                'media_player.embyha_moonfin': {
+                    entity_id: 'media_player.embyha_moonfin',
                     attributes: { friendly_name: 'Moonfin', user_id: 'user-789' },
                 },
                 'media_player.chromecast_living_room': {
@@ -206,24 +206,24 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
                 },
             },
             entities: {
-                'media_player.jellyha_device_marko_s_s23': {
-                    platform: 'jellyha',
+                'media_player.embyha_device_marko_s_s23': {
+                    platform: 'embyha',
                     unique_id: 'entry1_device_player_dev-123',
                 },
-                'media_player.jellyha_hk1rbox_x50': {
-                    platform: 'jellyha',
+                'media_player.embyha_hk1rbox_x50': {
+                    platform: 'embyha',
                     unique_id: 'entry1_device_player_dev-456',
                 },
-                'media_player.jellyha_library_browser': {
-                    platform: 'jellyha',
+                'media_player.embyha_library_browser': {
+                    platform: 'embyha',
                     unique_id: 'entry1_media_browser',
                 },
-                'media_player.jellyha_music_cartoons_library_browser': {
-                    platform: 'jellyha',
-                    unique_id: 'JellyHA_media_browser',
+                'media_player.embyha_music_cartoons_library_browser': {
+                    platform: 'embyha',
+                    unique_id: 'EmbyHA_media_browser',
                 },
-                'media_player.jellyha_moonfin': {
-                    platform: 'jellyha',
+                'media_player.embyha_moonfin': {
+                    platform: 'embyha',
                     unique_id: 'entry1_media_player_user-789',
                 },
                 'media_player.chromecast_living_room': {
@@ -236,15 +236,15 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
         const filter = (editor as any)._filterClientDevices;
 
         // Configured device players must pass
-        expect(filter(editor.hass.states['media_player.jellyha_device_marko_s_s23'])).toBe(true);
-        expect(filter(editor.hass.states['media_player.jellyha_hk1rbox_x50'])).toBe(true);
+        expect(filter(editor.hass.states['media_player.embyha_device_marko_s_s23'])).toBe(true);
+        expect(filter(editor.hass.states['media_player.embyha_hk1rbox_x50'])).toBe(true);
 
         // Library browsers must be rejected
-        expect(filter(editor.hass.states['media_player.jellyha_library_browser'])).toBe(false);
-        expect(filter(editor.hass.states['media_player.jellyha_music_cartoons_library_browser'])).toBe(false);
+        expect(filter(editor.hass.states['media_player.embyha_library_browser'])).toBe(false);
+        expect(filter(editor.hass.states['media_player.embyha_music_cartoons_library_browser'])).toBe(false);
 
         // User player (e.g. Moonfin) must be rejected
-        expect(filter(editor.hass.states['media_player.jellyha_moonfin'])).toBe(false);
+        expect(filter(editor.hass.states['media_player.embyha_moonfin'])).toBe(false);
 
         // Standard cast/unrelated device must be rejected
         expect(filter(editor.hass.states['media_player.chromecast_living_room'])).toBe(false);
@@ -253,28 +253,28 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
         expect((editor as any)._hasConfiguredClientDevices()).toBe(true);
     });
 
-    it('detects when no client devices are configured in JellyHA integration', async () => {
-        const { JellyHALibraryEditor } = await import('../src/editors/jellyha-library-editor');
-        const editor = new JellyHALibraryEditor();
+    it('detects when no client devices are configured in EmbyHA integration', async () => {
+        const { EmbyHALibraryEditor } = await import('../src/editors/embyha-library-editor');
+        const editor = new EmbyHALibraryEditor();
 
         editor.hass = {
             states: {
-                'media_player.jellyha_library_browser': {
-                    entity_id: 'media_player.jellyha_library_browser',
+                'media_player.embyha_library_browser': {
+                    entity_id: 'media_player.embyha_library_browser',
                     attributes: { friendly_name: 'Library Browser' },
                 },
-                'media_player.jellyha_admin': {
-                    entity_id: 'media_player.jellyha_admin',
+                'media_player.embyha_admin': {
+                    entity_id: 'media_player.embyha_admin',
                     attributes: { friendly_name: 'User admin', user_id: 'user-admin' },
                 },
             },
             entities: {
-                'media_player.jellyha_library_browser': {
-                    platform: 'jellyha',
+                'media_player.embyha_library_browser': {
+                    platform: 'embyha',
                     unique_id: 'entry1_media_browser',
                 },
-                'media_player.jellyha_admin': {
-                    platform: 'jellyha',
+                'media_player.embyha_admin': {
+                    platform: 'embyha',
                     unique_id: 'entry1_media_player_user-admin',
                 },
             },
@@ -285,33 +285,33 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
     });
 
     it('rejects ghost entities that exist in entity registry but are absent from hass.states or unavailable', async () => {
-        const { JellyHALibraryEditor } = await import('../src/editors/jellyha-library-editor');
-        const editor = new JellyHALibraryEditor();
+        const { EmbyHALibraryEditor } = await import('../src/editors/embyha-library-editor');
+        const editor = new EmbyHALibraryEditor();
 
         editor.hass = {
             states: {
                 // Active user player
-                'media_player.jellyha_admin': {
-                    entity_id: 'media_player.jellyha_admin',
+                'media_player.embyha_admin': {
+                    entity_id: 'media_player.embyha_admin',
                     state: 'idle',
                     attributes: { friendly_name: 'User admin', user_id: 'user-admin' },
                 },
                 // Restored / unavailable leftover device
-                'media_player.jellyha_device_samsung_sm_s911b': {
-                    entity_id: 'media_player.jellyha_device_samsung_sm_s911b',
+                'media_player.embyha_device_samsung_sm_s911b': {
+                    entity_id: 'media_player.embyha_device_samsung_sm_s911b',
                     state: 'unavailable',
                     attributes: { friendly_name: 'Moonfin', restored: true },
                 },
             },
             entities: {
                 // Leftover in registry from past configuration, but state is unavailable
-                'media_player.jellyha_device_samsung_sm_s911b': {
-                    platform: 'jellyha',
+                'media_player.embyha_device_samsung_sm_s911b': {
+                    platform: 'embyha',
                     unique_id: 'entry1_device_player_dev-1',
                 },
                 // Leftover in registry from past configuration, but completely absent from states
-                'media_player.jellyha_device_marko_s23_findroid': {
-                    platform: 'jellyha',
+                'media_player.embyha_device_marko_s23_findroid': {
+                    platform: 'embyha',
                     unique_id: 'entry1_device_player_dev-2',
                 },
             },
@@ -320,27 +320,27 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
         const filter = (editor as any)._filterClientDevices;
 
         // Unavailable device entity must be rejected
-        expect(filter(editor.hass.states['media_player.jellyha_device_samsung_sm_s911b'])).toBe(false);
+        expect(filter(editor.hass.states['media_player.embyha_device_samsung_sm_s911b'])).toBe(false);
 
         // Ghost entity absent from hass.states (passed as stub by ha-entity-picker) must be rejected
-        expect(filter({ entity_id: 'media_player.jellyha_device_marko_s23_findroid' })).toBe(false);
+        expect(filter({ entity_id: 'media_player.embyha_device_marko_s23_findroid' })).toBe(false);
 
         // _hasConfiguredClientDevices must be false
         expect((editor as any)._hasConfiguredClientDevices()).toBe(false);
     });
 
-    it('populates availableEntities with JellyHA players, other media players (Chromecast), and legacy sensors', async () => {
-        const { JellyHANowPlayingEditor } = await import('../src/editors/jellyha-now-playing-editor');
-        const editor = new JellyHANowPlayingEditor();
+    it('populates availableEntities with EmbyHA players, other media players (Chromecast), and legacy sensors', async () => {
+        const { EmbyHANowPlayingEditor } = await import('../src/editors/embyha-now-playing-editor');
+        const editor = new EmbyHANowPlayingEditor();
         editor.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.chromecast_ultra',
         });
         editor.hass = {
             states: {
-                'media_player.jellyha_user': {
-                    entity_id: 'media_player.jellyha_user',
-                    attributes: { friendly_name: 'Marko JellyHA' },
+                'media_player.embyha_user': {
+                    entity_id: 'media_player.embyha_user',
+                    attributes: { friendly_name: 'Marko EmbyHA' },
                 },
                 'media_player.chromecast_ultra': {
                     entity_id: 'media_player.chromecast_ultra',
@@ -350,12 +350,12 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
                     entity_id: 'media_player.living_room_tv',
                     attributes: { friendly_name: 'Living Room TV' },
                 },
-                'media_player.jellyha_library_browser': {
-                    entity_id: 'media_player.jellyha_library_browser',
+                'media_player.embyha_library_browser': {
+                    entity_id: 'media_player.embyha_library_browser',
                     attributes: { friendly_name: 'Browser' },
                 },
-                'sensor.jellyha_user_now_playing': {
-                    entity_id: 'sensor.jellyha_user_now_playing',
+                'sensor.embyha_user_now_playing': {
+                    entity_id: 'sensor.embyha_user_now_playing',
                     attributes: { friendly_name: 'Marko Now Playing' },
                 },
             },
@@ -370,23 +370,23 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
         const options = selectorValue.select.options;
 
         expect(options).toEqual([
-            { value: 'media_player.jellyha_user', label: 'Marko JellyHA (JellyHA)' },
+            { value: 'media_player.embyha_user', label: 'Marko EmbyHA (EmbyHA)' },
             { value: 'media_player.chromecast_ultra', label: 'Chromecast Ultra (Media Player)' },
             { value: 'media_player.living_room_tv', label: 'Living Room TV (Media Player)' },
-            { value: 'sensor.jellyha_user_now_playing', label: 'Marko Now Playing (Legacy Sensor)' },
+            { value: 'sensor.embyha_user_now_playing', label: 'Marko Now Playing (Legacy Sensor)' },
         ]);
     });
 
     it('renders playing_display_mode and conditionally playing_artwork_source in now playing editor', async () => {
-        const { JellyHANowPlayingEditor } = await import('../src/editors/jellyha-now-playing-editor');
-        const editor = new JellyHANowPlayingEditor();
+        const { EmbyHANowPlayingEditor } = await import('../src/editors/embyha-now-playing-editor');
+        const editor = new EmbyHANowPlayingEditor();
         editor.hass = {
             states: {},
             locale: { language: 'en' },
             language: 'en',
         } as any;
         editor.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.living_room_tv',
             playing_display_mode: 'card',
         });
@@ -399,7 +399,7 @@ describe('Library Card Editor - Jellyfin Client Device Filtering', () => {
 
         // Now set full_art
         editor.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.living_room_tv',
             playing_display_mode: 'full_art',
         });

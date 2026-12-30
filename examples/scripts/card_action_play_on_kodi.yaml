@@ -1,14 +1,14 @@
 # ==============================================================================
 # !! NOTE: This script has NOT been fully tested in a live environment.
-# !!        Logic and URL formats are based on official JellyCon/Jellyfin Kodi
+# !!        Logic and URL formats are based on official JellyCon/Emby Kodi
 # !!        add-on documentation and community reports. Verify and adjust for
 # !!        your specific Kodi add-on version before use.
 # ==============================================================================
-# JellyHA Script Example: Card Click Action -> Play on Kodi
+# EmbyHA Script Example: Card Click Action -> Play on Kodi
 # ==============================================================================
 # Description:
 #   Handles playback routing when a user clicks, holds, or double-taps a poster
-#   in the JellyHA Library Card, sending the selected media to a Kodi media center.
+#   in the EmbyHA Library Card, sending the selected media to a Kodi media center.
 #
 # Prerequisites (Home Assistant & Kodi Setup):
 # --------------------------------------------
@@ -16,19 +16,19 @@
 #      - Go to Settings -> Devices & Services -> Add Integration -> Kodi
 #      - Follow prompts to connect to your Kodi instance (e.g. media_player.kodi)
 #
-# 2. Install a Jellyfin Kodi add-on (choose one):
+# 2. Install a Emby Kodi add-on (choose one):
 #
 #    Option A — JellyCon (Recommended, streaming add-on):
-#      - Install from the official Jellyfin Kodi repository.
-#      - Does NOT require full library sync; streams directly from Jellyfin on demand.
+#      - Install from the official Emby Kodi repository.
+#      - Does NOT require full library sync; streams directly from Emby on demand.
 #      - Plugin path: plugin://plugin.video.jellycon/?item_id={id}&mode=PLAY
 #
-#    Option B — Jellyfin for Kodi (sync add-on):
-#      - Syncs the Jellyfin library into Kodi's native database.
-#      - Plugin path: plugin://plugin.video.jellyfin/?mode=play&id={id}
+#    Option B — Emby for Kodi (sync add-on):
+#      - Syncs the Emby library into Kodi's native database.
+#      - Plugin path: plugin://plugin.video.emby/?mode=play&id={id}
 #
 #    Option C — Direct File Path / Local / Network Share (Issue #37):
-#      - Does NOT require any Jellyfin add-on installed in Kodi.
+#      - Does NOT require any Emby add-on installed in Kodi.
 #      - Directly plays the server file path on Kodi via Player.Open.
 #      - Ideal if Kodi has direct access to local disks, NFS mounts, or SMB shares.
 #      - Uses the `path` or `filepath` variable injected automatically by the card.
@@ -37,15 +37,15 @@
 #
 # Card Configuration (Lovelace YAML):
 # -----------------------------------
-# type: custom:jellyha-library-card
-# entity: sensor.jellyha_library
+# type: custom:embyha-library-card
+# entity: sensor.embyha_library
 # title: "Movies & TV"
 # click_action: call-service
 # click_service: script.card_action_play_on_kodi
 #
-# Variables Injected Automatically by JellyHA Library Card:
+# Variables Injected Automatically by EmbyHA Library Card:
 # ---------------------------------------------------------
-# When 'click_action: call-service' is configured, the JellyHA card calls the
+# When 'click_action: call-service' is configured, the EmbyHA card calls the
 # script and injects all media metadata directly into the Jinja template namespace:
 #
 #   - title / name: Media title ("Inception" or "Episode 1")
@@ -55,7 +55,7 @@
 #   - season: Season number (e.g. 1)
 #   - episode: Episode number (e.g. 4)
 #   - year: Release year (e.g. 2025)
-#   - item_id: Jellyfin GUID
+#   - item_id: Emby GUID
 #   - path / filepath: Absolute media file path on disk (e.g. "/media/movies/Inception.mkv", Issue #37)
 #   - poster_url: Authenticated proxy poster image URL
 #   - series_poster_url: Parent series poster cover URL (episodes)
@@ -63,13 +63,13 @@
 #   - overview / description: Plot synopsis
 #   - dynamic_range: Dynamic range string ("SDR", "HDR10", "Dolby Vision", "HLG")
 #   - runtime_minutes: Runtime duration in minutes
-#   - jellyfin_url: Direct URL to item in Jellyfin web client
-#   - config_entry_id: Target JellyHA instance ID
+#   - emby_url: Direct URL to item in Emby web client
+#   - config_entry_id: Target EmbyHA instance ID
 #   - action_type: "click", "hold", or "double_tap"
 # ==============================================================================
 
-alias: "JellyHA: Play on Kodi (Script)"
-description: "Handles playback routing from JellyHA Library Card click actions to Kodi."
+alias: "EmbyHA: Play on Kodi (Script)"
+description: "Handles playback routing from EmbyHA Library Card click actions to Kodi."
 mode: queued
 max: 5
 icon: mdi:kodi
@@ -77,7 +77,7 @@ icon: mdi:kodi
 fields:
   item_id:
     name: Item ID
-    description: Jellyfin media item ID
+    description: Emby media item ID
     required: false
     example: "49ed9530ac681f148ca09b91ca7010c8"
     selector:
@@ -128,14 +128,14 @@ fields:
         max: 2050
   path:
     name: Media File Path
-    description: Absolute server disk path to the media file (injected by JellyHA #37)
+    description: Absolute server disk path to the media file (injected by EmbyHA #37)
     required: false
     example: "/media/movies/Inception (2010)/Inception (2010).mkv"
     selector:
       text:
   filepath:
     name: Media Filepath
-    description: Alternative alias for media file path on disk (injected by JellyHA #37)
+    description: Alternative alias for media file path on disk (injected by EmbyHA #37)
     required: false
     example: "/media/movies/Inception (2010)/Inception (2010).mkv"
     selector:
@@ -149,12 +149,12 @@ sequence:
       # Playback mode options:
       #   - "jellycon"    : (Recommended default) streams via JellyCon add-on on demand.
       #   - "direct_path" : (Issue #37) plays file directly using server disk path / SMB / NFS.
-      #   - "jellyfin"    : streams via official "Jellyfin for Kodi" sync add-on.
+      #   - "emby"    : streams via official "Emby for Kodi" sync add-on.
       playback_mode: "jellycon"
 
   - choose:
       # ------------------------------------------------------------------------
-      # Case A: Item ID or Filepath provided (triggered by JellyHA Library Card)
+      # Case A: Item ID or Filepath provided (triggered by EmbyHA Library Card)
       # ------------------------------------------------------------------------
       - conditions:
           - condition: template
@@ -166,7 +166,7 @@ sequence:
           # Log to Home Assistant Logbook for diagnostics
           - action: logbook.log
             data:
-              name: "JellyHA Kodi Player"
+              name: "EmbyHA Kodi Player"
               message: >-
                 Playing {{ media_type | default('Media') }}: {{ title | default(item_id | default(filepath | default(path))) }}
                 {% if year %}({{ year }}){% endif %} on {{ kodi_player }} [mode: {{ playback_mode }}]
@@ -175,7 +175,7 @@ sequence:
 
           - choose:
               # ------------------------------------------------------------------
-              # Kodi playback execution (JellyCon, direct file path, or Jellyfin add-on)
+              # Kodi playback execution (JellyCon, direct file path, or Emby add-on)
               # ------------------------------------------------------------------
               - conditions:
                   - condition: template
@@ -193,9 +193,9 @@ sequence:
                             {# Direct file path or network share from Issue #37 #}
                             {# Optional path mapping if Kodi mount differs: {{ (filepath | default(path)) | replace('/media/', 'smb://nas/media/') }} #}
                             {{ filepath | default(path) }}
-                          {% elif playback_mode == 'jellyfin' %}
-                            {# Jellyfin for Kodi sync add-on #}
-                            plugin://plugin.video.jellyfin/?mode=play&id={{ item_id }}
+                          {% elif playback_mode == 'emby' %}
+                            {# Emby for Kodi sync add-on #}
+                            plugin://plugin.video.emby/?mode=play&id={{ item_id }}
                           {% else %}
                             {# JellyCon streaming add-on (item_id before mode=PLAY) #}
                             plugin://plugin.video.jellycon/?item_id={{ item_id }}&mode=PLAY
@@ -208,7 +208,7 @@ sequence:
                 sequence:
                   - action: logbook.log
                     data:
-                      name: "JellyHA Kodi Player"
+                      name: "EmbyHA Kodi Player"
                       message: "Kodi ({{ kodi_player }}) is unavailable. Cannot play: {{ title | default(item_id) }}"
                       domain: media_player
                       entity_id: "{{ kodi_player }}"
@@ -223,7 +223,7 @@ sequence:
         sequence:
           - action: logbook.log
             data:
-              name: "JellyHA Kodi Player"
+              name: "EmbyHA Kodi Player"
               message: "Resume / Unpause playback on {{ kodi_player }}"
               domain: media_player
               entity_id: "{{ kodi_player }}"

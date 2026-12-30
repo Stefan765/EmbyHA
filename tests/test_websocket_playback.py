@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.hls_manager import HlsSessionManager
-from custom_components.jellyha.websocket import (
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.hls_manager import HlsSessionManager
+from custom_components.embyha.websocket import (
     websocket_resolve_playback,
     websocket_stop_playback,
 )
@@ -27,10 +27,10 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         # Mock coordinator and api
         self.mock_api = MagicMock()
-        self.mock_api.server_url = "https://jellyfin.local"
+        self.mock_api.server_url = "https://emby.local"
         self.mock_api._api_key = "test_key"
         self.mock_api.get_item = AsyncMock(return_value={"Id": "0123456789abcdef0123456789abcdef", "Type": "Movie", "Container": "avi"})
-        self.mock_api.get_stream_path = MagicMock(return_value="/api/jellyha/stream/entry_1/Videos/0123456789abcdef0123456789abcdef")
+        self.mock_api.get_stream_path = MagicMock(return_value="/api/embyha/stream/entry_1/Videos/0123456789abcdef0123456789abcdef")
 
         self.mock_coordinator = MagicMock()
         self.mock_coordinator._api = self.mock_api
@@ -47,7 +47,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
         self.hass.config_entries.async_entries.return_value = [self.mock_entry]
 
     async def test_resolve_playback_direct_play(self):
-        """Verify resolve_playback returns DirectPlay when Jellyfin indicates direct play."""
+        """Verify resolve_playback returns DirectPlay when Emby indicates direct play."""
         self.mock_api.get_playback_info = AsyncMock(return_value={
             "MediaSources": [
                 {
@@ -61,7 +61,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 1,
-            "type": "jellyha/resolve_playback",
+            "type": "embyha/resolve_playback",
             "item_id": "0123456789abcdef0123456789abcdef",
             "config_entry_id": "entry_1",
         }
@@ -72,7 +72,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
         args = self.connection.send_result.call_args[0]
         res = args[1]
         self.assertEqual(res["play_method"], "DirectPlay")
-        self.assertIn("/api/jellyha/stream/entry_1/Videos/", res["url"])
+        self.assertIn("/api/embyha/stream/entry_1/Videos/", res["url"])
         self.assertEqual(res["mime_type"], "video/mp4")
 
     async def test_resolve_playback_transcode(self):
@@ -90,7 +90,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 2,
-            "type": "jellyha/resolve_playback",
+            "type": "embyha/resolve_playback",
             "item_id": "0123456789abcdef0123456789abcdef",
             "config_entry_id": "entry_1",
         }
@@ -101,7 +101,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
         args = self.connection.send_result.call_args[0]
         res = args[1]
         self.assertEqual(res["play_method"], "Transcode")
-        self.assertIn("/api/jellyha/hls/", res["url"])
+        self.assertIn("/api/embyha/hls/", res["url"])
         self.assertIn("master.m3u8", res["url"])
         self.assertEqual(res["mime_type"], "application/x-mpegURL")
         self.assertIsNotNone(res["token"])
@@ -112,7 +112,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
         self.assertIn("AudioCodec=aac", res["url"])
         self.assertIn("VideoBitrate=", res["url"])
         self.assertIn("MaxStreamingBitrate=", res["url"])
-        self.assertIn("DeviceId=jellyha-browser", res["url"])
+        self.assertIn("DeviceId=embyha-browser", res["url"])
         self.assertIn("SegmentContainer=ts", res["url"])
 
         # Check session was registered in HlsSessionManager
@@ -121,7 +121,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.item_id, "0123456789abcdef0123456789abcdef")
 
     async def test_resolve_playback_transcode_preserves_transcoding_url_params(self):
-        """Verify resolve_playback merges Jellyfin TranscodingUrl query parameters if present."""
+        """Verify resolve_playback merges Emby TranscodingUrl query parameters if present."""
         self.mock_api.get_playback_info = AsyncMock(return_value={
             "MediaSources": [
                 {
@@ -136,7 +136,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 22,
-            "type": "jellyha/resolve_playback",
+            "type": "embyha/resolve_playback",
             "item_id": "0123456789abcdef0123456789abcdef",
             "config_entry_id": "entry_1",
         }
@@ -166,7 +166,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 25,
-            "type": "jellyha/resolve_playback",
+            "type": "embyha/resolve_playback",
             "item_id": "0123456789abcdef0123456789abcdef",
             "config_entry_id": "entry_1",
             "audio_stream_index": 3,
@@ -187,7 +187,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
             item_id="0123456789abcdef0123456789abcdef",
             play_session_id="play_session_abc",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="key",
             api=self.mock_api,
         )
@@ -196,7 +196,7 @@ class TestWebsocketPlayback(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 3,
-            "type": "jellyha/stop_playback",
+            "type": "embyha/stop_playback",
             "token": session.token,
         }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHALibraryEditor } from '../src/editors/jellyha-library-editor';
-import { JellyHANowPlayingEditor } from '../src/editors/jellyha-now-playing-editor';
+import { EmbyHALibraryEditor } from '../src/editors/embyha-library-editor';
+import { EmbyHANowPlayingEditor } from '../src/editors/embyha-now-playing-editor';
 
 function flattenTemplate(tpl: any): string {
   if (!tpl) return '';
@@ -21,19 +21,19 @@ function flattenTemplate(tpl: any): string {
 
 describe('Grouped native HA card editors', () => {
   it('Library editor renders 3 outlined ha-expansion-panel sections with live summaries', () => {
-    const el = new JellyHALibraryEditor() as any;
+    const el = new EmbyHALibraryEditor() as any;
     el.hass = {
       language: 'en',
       locale: { language: 'en' },
       states: {
-        'sensor.jellyha_library': {
-          attributes: { integration: 'jellyha', friendly_name: 'JellyHA Library' },
+        'sensor.embyha_library': {
+          attributes: { integration: 'embyha', friendly_name: 'EmbyHA Library' },
         },
       },
     };
     el.setConfig({
-      type: 'custom:jellyha-library-card',
-      entity: 'sensor.jellyha_library',
+      type: 'custom:embyha-library-card',
+      entity: 'sensor.embyha_library',
       layout: 'grid',
       media_type: 'movies',
       items_per_page: 10,
@@ -51,17 +51,17 @@ describe('Grouped native HA card editors', () => {
   });
 
   it('Now Playing editor renders 4 outlined ha-expansion-panel sections with live summaries', () => {
-    const el = new JellyHANowPlayingEditor() as any;
+    const el = new EmbyHANowPlayingEditor() as any;
     el.hass = {
       language: 'en',
       locale: { language: 'en' },
       states: {
-        'media_player.jellyha_alice': { attributes: { friendly_name: 'Alice' } },
+        'media_player.embyha_alice': { attributes: { friendly_name: 'Alice' } },
       },
     };
     el.setConfig({
-      type: 'custom:jellyha-now-playing-card',
-      entity: 'media_player.jellyha_alice',
+      type: 'custom:embyha-now-playing-card',
+      entity: 'media_player.embyha_alice',
       playing_display_mode: 'full_art',
       idle_backdrop_cycle: true,
       idle_content_source: 'recent',

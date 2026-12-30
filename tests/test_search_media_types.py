@@ -1,4 +1,4 @@
-"""Unit tests for Season and multi-type media_type support in jellyha.search (#89)."""
+"""Unit tests for Season and multi-type media_type support in embyha.search (#89)."""
 import os
 import sys
 import unittest
@@ -7,13 +7,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.const import CONF_SERVER_URL, CONF_USER_ID
-from custom_components.jellyha.coordinator import JellyHALibraryCoordinator
-from custom_components.jellyha.services import async_register_services
+from custom_components.embyha.const import CONF_SERVER_URL, CONF_USER_ID
+from custom_components.embyha.coordinator import EmbyHALibraryCoordinator
+from custom_components.embyha.services import async_register_services
 
 
 class TestSearchMediaTypes(unittest.IsolatedAsyncioTestCase):
-    """Verify jellyha.search supports Season and multi-value media_type lists (#89)."""
+    """Verify embyha.search supports Season and multi-value media_type lists (#89)."""
 
     async def _setup_search(self, raw_items):
         mock_hass = MagicMock()
@@ -26,18 +26,18 @@ class TestSearchMediaTypes(unittest.IsolatedAsyncioTestCase):
         mock_entry = MagicMock()
         mock_entry.entry_id = "entry_89"
         mock_entry.data = {
-            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            CONF_SERVER_URL: "http://emby.local:8096",
             CONF_USER_ID: "user_1",
         }
         mock_entry.options = {}
 
-        coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+        coord = EmbyHALibraryCoordinator(mock_hass, mock_entry)
         mock_api = MagicMock()
         mock_api.get_library_items = AsyncMock(return_value=raw_items)
         mock_api._request = AsyncMock(return_value={"Items": []})
         coord._api = mock_api
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=coord):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=coord):
             await async_register_services(mock_hass)
 
         return registered["search"], coord, mock_api
@@ -60,8 +60,8 @@ class TestSearchMediaTypes(unittest.IsolatedAsyncioTestCase):
         call.data = {"media_type": "Season", "sort_by": "DateCreated", "limit": 5}
 
         with (
-            patch("custom_components.jellyha.services._get_coordinator", return_value=coord),
-            patch("custom_components.jellyha.coordinator._sign_path", side_effect=lambda h, p, e: p),
+            patch("custom_components.embyha.services._get_coordinator", return_value=coord),
+            patch("custom_components.embyha.coordinator._sign_path", side_effect=lambda h, p, e: p),
         ):
             res = await search_fn(call)
 
@@ -88,7 +88,7 @@ class TestSearchMediaTypes(unittest.IsolatedAsyncioTestCase):
             "limit": 5,
         }
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=coord):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=coord):
             await search_fn(call)
 
         self.assertEqual(
@@ -103,7 +103,7 @@ class TestSearchMediaTypes(unittest.IsolatedAsyncioTestCase):
         call = MagicMock()
         call.data = {"sort_by": "DateCreated", "limit": 5}
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=coord):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=coord):
             await search_fn(call)
 
         self.assertIsNone(mock_api.get_library_items.call_args.kwargs["item_types"])

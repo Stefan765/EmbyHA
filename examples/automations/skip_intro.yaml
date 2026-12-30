@@ -1,22 +1,22 @@
 # ==============================================================================
-# JellyHA Automation Example: Skip Intro Automatically
+# EmbyHA Automation Example: Skip Intro Automatically
 # ==============================================================================
 # Description:
-#   Automatically skips TV show intros when Jellyfin (via Intro Skipper or chapter
+#   Automatically skips TV show intros when Emby (via Intro Skipper or chapter
 #   markers) detects an "Intro" segment. Seeks directly to the end of the intro.
 #
 # Requirements:
-#   - JellyHA v1.3.0+
-#   - Jellyfin server with chapter markers or the Jellyfin Intro Skipper plugin
+#   - EmbyHA v1.3.0+
+#   - Emby server with chapter markers or the Emby Intro Skipper plugin
 # ==============================================================================
 
-alias: "JellyHA: Skip Intro Automatically"
+alias: "EmbyHA: Skip Intro Automatically"
 description: "Automatically seek past intro segments when detected"
 mode: single
 
 trigger:
   - trigger: event
-    event_type: jellyha_event
+    event_type: embyha_event
     event_data:
       type: media_segment_change
       segment_type: Intro
@@ -29,7 +29,7 @@ conditions:
 
 actions:
   # Approach A (Session-based): Seek directly using session_id
-  - action: jellyha.session_seek
+  - action: embyha.session_seek
     data:
       session_id: "{{ trigger.event.data.session_id }}"
       # Accepts position_seconds (or position_ticks: "{{ (trigger.event.data.segment_end_seconds * 10000000) | int }}")
@@ -38,6 +38,6 @@ actions:
   # Approach B (Alternative): Using standard Home Assistant media_player
   # - action: media_player.media_seek
   #   target:
-  #     entity_id: media_player.jellyha_admin # Replace with your user or device player
+  #     entity_id: media_player.embyha_admin # Replace with your user or device player
   #   data:
   #     seek_position: "{{ trigger.event.data.segment_end_seconds }}"

@@ -2,14 +2,14 @@
 import unittest
 
 import tests.ha_mock  # Load HA mock environment
-from custom_components.jellyha.media_strategy import MediaStrategy
+from custom_components.embyha.media_strategy import MediaStrategy
 
 
 class TestMediaStrategy(unittest.TestCase):
     """Test suite for MediaStrategy."""
 
     def setUp(self):
-        self.server_url = "http://jellyfin.local:8096"
+        self.server_url = "http://emby.local:8096"
         self.api_key = "test_access_token_123"
         self.user_id = "test_user_guid_456"
 
@@ -45,8 +45,8 @@ class TestMediaStrategy(unittest.TestCase):
         self.assertIn("TranscodingMaxAudioChannels=2", media_url)
         self.assertIn("AudioCodec=aac", media_url)
 
-        # 3. DeviceId must match integration session DeviceId ('jellyha')
-        self.assertIn("DeviceId=jellyha", media_url)
+        # 3. DeviceId must match integration session DeviceId ('embyha')
+        self.assertIn("DeviceId=embyha", media_url)
 
         # 4. User context must be included
         self.assertIn(f"UserId={self.user_id}", media_url)
@@ -86,7 +86,7 @@ class TestMediaStrategy(unittest.TestCase):
         self.assertIn("Width=1280", media_url)
         self.assertIn("Height=720", media_url)
         self.assertIn("TranscodingMaxAudioChannels=2", media_url)
-        self.assertIn("DeviceId=jellyha", media_url)
+        self.assertIn("DeviceId=embyha", media_url)
         self.assertIn(f"UserId={self.user_id}", media_url)
 
     def test_direct_play_h264_stereo(self):

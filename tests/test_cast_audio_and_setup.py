@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.api import JellyfinAuthError
-from custom_components.jellyha.const import CONF_USER_ID, CONF_USERNAME
-from custom_components.jellyha.coordinator import JellyHASessionCoordinator
-from custom_components.jellyha.services import (
+from custom_components.embyha.api import EmbyAuthError
+from custom_components.embyha.const import CONF_USER_ID, CONF_USERNAME
+from custom_components.embyha.coordinator import EmbyHASessionCoordinator
+from custom_components.embyha.services import (
     SERVICE_PLAY_MEDIA,
     async_register_services,
 )
@@ -66,7 +66,7 @@ class TestCastAudioExtraPayload(unittest.IsolatedAsyncioTestCase):
                 ]
             }
         )
-        mock_api.get_stream_path = MagicMock(return_value="/api/jellyha/stream/entry_1/track_1")
+        mock_api.get_stream_path = MagicMock(return_value="/api/embyha/stream/entry_1/track_1")
         mock_coordinator.api = mock_api
         mock_coordinator._api = mock_api
         mock_coordinator._async_transform_item = AsyncMock(
@@ -76,14 +76,14 @@ class TestCastAudioExtraPayload(unittest.IsolatedAsyncioTestCase):
                 "artist_name": "Bing Crosby",
                 "album": "Merry Christmas",
                 "audio_container": "mp3",
-                "stream_url": "/api/jellyha/stream/entry_1/track_1?authSig=abc",
+                "stream_url": "/api/embyha/stream/entry_1/track_1?authSig=abc",
             }
         )
 
         with (
-            patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator),
-            patch("custom_components.jellyha.services._sign_path", side_effect=lambda hass, path, exp: f"{path}?authSig=sig"),
-            patch("custom_components.jellyha.services.get_url", return_value="https://ha.example.com"),
+            patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator),
+            patch("custom_components.embyha.services._sign_path", side_effect=lambda hass, path, exp: f"{path}?authSig=sig"),
+            patch("custom_components.embyha.services.get_url", return_value="https://ha.example.com"),
         ):
             await async_register_services(mock_hass)
             call = MagicMock()
@@ -129,7 +129,7 @@ class TestCastAudioExtraPayload(unittest.IsolatedAsyncioTestCase):
                 "Container": "flac",
             }
         )
-        mock_api.get_stream_path = MagicMock(return_value=f"/api/jellyha/stream/entry_1/{track_id}")
+        mock_api.get_stream_path = MagicMock(return_value=f"/api/embyha/stream/entry_1/{track_id}")
         mock_coordinator.api = mock_api
         mock_coordinator._api = mock_api
         mock_coordinator._async_transform_item = AsyncMock(
@@ -139,14 +139,14 @@ class TestCastAudioExtraPayload(unittest.IsolatedAsyncioTestCase):
                 "artist_name": "Frank Sinatra",
                 "album": "A Jolly Christmas",
                 "audio_container": "flac",
-                "stream_url": f"/api/jellyha/stream/entry_1/{track_id}?authSig=abc",
+                "stream_url": f"/api/embyha/stream/entry_1/{track_id}?authSig=abc",
             }
         )
 
         with (
-            patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator),
-            patch("custom_components.jellyha.services._sign_path", side_effect=lambda hass, path, exp: f"{path}?authSig=sig"),
-            patch("custom_components.jellyha.services.get_url", return_value="https://ha.example.com"),
+            patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator),
+            patch("custom_components.embyha.services._sign_path", side_effect=lambda hass, path, exp: f"{path}?authSig=sig"),
+            patch("custom_components.embyha.services.get_url", return_value="https://ha.example.com"),
         ):
             await async_register_services(mock_hass)
             call = MagicMock()
@@ -179,9 +179,9 @@ class TestSessionCoordinatorRestrictedAccount(unittest.IsolatedAsyncioTestCase):
         mock_entry.data = {CONF_USER_ID: "u_123", CONF_USERNAME: "root"}
 
         mock_api = MagicMock()
-        mock_api.get_users = AsyncMock(side_effect=JellyfinAuthError("Access forbidden"))
+        mock_api.get_users = AsyncMock(side_effect=EmbyAuthError("Access forbidden"))
 
-        coord = JellyHASessionCoordinator(mock_hass, mock_entry, mock_api)
+        coord = EmbyHASessionCoordinator(mock_hass, mock_entry, mock_api)
         await coord._async_setup()
 
         self.assertEqual(coord.users, {"u_123": "root"})
@@ -194,10 +194,10 @@ class TestSessionCoordinatorRestrictedAccount(unittest.IsolatedAsyncioTestCase):
         mock_entry.data = {CONF_USER_ID: "u_123", CONF_USERNAME: "root"}
 
         mock_api = MagicMock()
-        mock_api.get_users = AsyncMock(side_effect=JellyfinAuthError("Access forbidden"))
-        mock_api.get_sessions = AsyncMock(side_effect=JellyfinAuthError("Access forbidden"))
+        mock_api.get_users = AsyncMock(side_effect=EmbyAuthError("Access forbidden"))
+        mock_api.get_sessions = AsyncMock(side_effect=EmbyAuthError("Access forbidden"))
 
-        coord = JellyHASessionCoordinator(mock_hass, mock_entry, mock_api)
+        coord = EmbyHASessionCoordinator(mock_hass, mock_entry, mock_api)
         sessions = await coord._async_update_data()
 
         self.assertEqual(sessions, [])

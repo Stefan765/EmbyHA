@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHANowPlayingCard } from '../src/cards/jellyha-now-playing-card';
-import { HomeAssistant, JellyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCard } from '../src/cards/embyha-now-playing-card';
+import { HomeAssistant, EmbyHANowPlayingCardConfig } from '../src/shared/types';
 
 describe('Now Playing Card - Full Art Playback Mode', () => {
     const createMockHass = (state: string, attributes: Record<string, any>): HomeAssistant => ({
         states: {
-            'media_player.jellyfin': {
-                entity_id: 'media_player.jellyfin',
+            'media_player.emby': {
+                entity_id: 'media_player.emby',
                 state,
                 attributes: {
-                    friendly_name: 'Jellyfin Web',
+                    friendly_name: 'Emby Web',
                     ...attributes,
                 },
             },
@@ -20,12 +20,12 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     } as unknown as HomeAssistant);
 
     it('renders classic card mode by default or when playing_display_mode is card', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'card',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -41,13 +41,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('renders full art layout when playing_display_mode is full_art with backdrop', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_source: 'backdrop',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -64,13 +64,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('uses poster artwork and poster-source class when playing_artwork_source is poster', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_source: 'poster',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -87,13 +87,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('applies fit-cover class by default or when playing_artwork_fit is cover', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_fit: 'cover',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -109,13 +109,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('applies fit-contain class when playing_artwork_fit is contain', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_fit: 'contain',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -131,13 +131,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('falls back to poster when backdrop is missing in backdrop mode', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_source: 'backdrop',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -152,15 +152,15 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('renders full playback controls, progress bar, volume and timestamps in full art mode', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             show_controls: true,
             show_time: true,
             show_volume: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Dune: Part Two',
@@ -184,13 +184,13 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('renders music controls (favorite, repeat) in full art mode', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             show_controls: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Starboy',
@@ -207,7 +207,7 @@ describe('Now Playing Card - Full Art Playback Mode', () => {
     });
 
     it('does not limit max_rows in getGridOptions', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         const gridOptions = card.getGridOptions();
         expect(gridOptions.rows).toBe(3);
         expect(gridOptions.min_rows).toBe(2);

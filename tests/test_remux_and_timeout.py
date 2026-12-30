@@ -7,20 +7,20 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.api import JellyfinApiClient, JellyfinConnectionError
-from custom_components.jellyha.const import (
+from custom_components.embyha.api import EmbyApiClient, EmbyConnectionError
+from custom_components.embyha.const import (
     CONF_INCLUDE_MEDIA_STREAMS,
     CONF_SERVER_URL,
     CONF_USER_ID,
 )
-from custom_components.jellyha.coordinator import (
-    JellyHALibraryCoordinator,
-    JellyHASessionCoordinator,
+from custom_components.embyha.coordinator import (
+    EmbyHALibraryCoordinator,
+    EmbyHASessionCoordinator,
 )
-from custom_components.jellyha.media_player import JellyHAUserMediaPlayer
-from custom_components.jellyha.sensor import (
-    JellyHAActiveSessionsSensor,
-    JellyHAUserSensor,
+from custom_components.embyha.media_player import EmbyHAUserMediaPlayer
+from custom_components.embyha.sensor import (
+    EmbyHAActiveSessionsSensor,
+    EmbyHAUserSensor,
 )
 
 
@@ -35,22 +35,22 @@ class _TimeoutRequestCM:
 
 
 class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
-    """Ensure TimeoutError is converted to JellyfinConnectionError and Next Up is non-fatal (#83)."""
+    """Ensure TimeoutError is converted to EmbyConnectionError and Next Up is non-fatal (#83)."""
 
     async def test_request_converts_timeout_error_to_connection_error(self):
-        """TimeoutError from aiohttp must become JellyfinConnectionError so coordinator logs it."""
+        """TimeoutError from aiohttp must become EmbyConnectionError so coordinator logs it."""
         mock_session = MagicMock()
         mock_session.request = MagicMock(return_value=_TimeoutRequestCM())
 
-        client = JellyfinApiClient(
-            server_url="http://jellyfin.local:8096",
+        client = EmbyApiClient(
+            server_url="http://emby.local:8096",
             api_key="test_key",
             session=mock_session,
             timeout=15,
         )
 
-        with patch("custom_components.jellyha.api.asyncio.sleep", new=AsyncMock()):
-            with self.assertRaises(JellyfinConnectionError) as ctx:
+        with patch("custom_components.embyha.api.asyncio.sleep", new=AsyncMock()):
+            with self.assertRaises(EmbyConnectionError) as ctx:
                 await client._request("GET", "/Items")
 
         self.assertIn("timed out after 15s", str(ctx.exception))
@@ -64,23 +64,23 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         mock_entry = MagicMock()
         mock_entry.entry_id = "entry_83"
         mock_entry.data = {
-            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            CONF_SERVER_URL: "http://emby.local:8096",
             CONF_USER_ID: "user_1",
         }
         mock_entry.options = {}
 
-        coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+        coord = EmbyHALibraryCoordinator(mock_hass, mock_entry)
         mock_api = MagicMock()
         mock_api.get_library_items = AsyncMock(return_value=[])
         mock_api.get_favorite_series_ids = AsyncMock(return_value=[])
         mock_api.get_next_up_items = AsyncMock(
-            side_effect=JellyfinConnectionError("Request to /Shows/NextUp timed out after 30s")
+            side_effect=EmbyConnectionError("Request to /Shows/NextUp timed out after 30s")
         )
         mock_api.get_latest_items = AsyncMock(return_value=[])
         mock_api.get_storage_info = AsyncMock(return_value=None)
         mock_api.get_item_counts = AsyncMock(return_value={})
         coord._api = mock_api
-        coord._server_name = "Test Jellyfin"
+        coord._server_name = "Test Emby"
 
         data = await coord._async_update_data()
         self.assertEqual(data["count"], 0)
@@ -92,7 +92,7 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         mock_entry = MagicMock()
         mock_entry.entry_id = "entry_83_fast"
         mock_entry.data = {
-            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            CONF_SERVER_URL: "http://emby.local:8096",
             "api_key": "test_key",
             CONF_USER_ID: "user_1",
         }
@@ -107,11 +107,11 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         mock_api.get_item_counts = AsyncMock(return_value={"movies": 100000})
         mock_api.get_library_items = AsyncMock(side_effect=AssertionError("Must not fetch full library during fast startup"))
 
-        coord = JellyHALibraryCoordinator(mock_hass, mock_entry, mock_storage)
+        coord = EmbyHALibraryCoordinator(mock_hass, mock_entry, mock_storage)
 
         with (
-            patch("custom_components.jellyha.coordinator.async_get_clientsession", return_value=MagicMock()),
-            patch("custom_components.jellyha.coordinator.JellyfinApiClient", return_value=mock_api),
+            patch("custom_components.embyha.coordinator.async_get_clientsession", return_value=MagicMock()),
+            patch("custom_components.embyha.coordinator.EmbyApiClient", return_value=mock_api),
         ):
             await coord.async_initialize_fast()
 
@@ -130,20 +130,20 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
         mock_entry = MagicMock()
         mock_entry.entry_id = "entry_83_prog"
         mock_entry.data = {
-            CONF_SERVER_URL: "http://jellyfin.local:8096",
+            CONF_SERVER_URL: "http://emby.local:8096",
             "api_key": "test_key",
             CONF_USER_ID: "user_1",
         }
         mock_entry.options = {}
 
-        coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+        coord = EmbyHALibraryCoordinator(mock_hass, mock_entry)
         coord._server_name = "BigServer"
         published_snapshots = []
         coord.async_set_updated_data = lambda d: published_snapshots.append(d)
 
-        # Build a real JellyfinApiClient whose _request serves 2 pages (2 items/page, total 3)
-        api_client = JellyfinApiClient(
-            server_url="http://jellyfin.local:8096",
+        # Build a real EmbyApiClient whose _request serves 2 pages (2 items/page, total 3)
+        api_client = EmbyApiClient(
+            server_url="http://emby.local:8096",
             api_key="test_key",
             session=MagicMock(),
         )
@@ -177,7 +177,7 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
 
         api_client._fetch_items_paginated = small_page_fetch
 
-        with patch("custom_components.jellyha.coordinator._sign_path", side_effect=lambda h, p, e: p):
+        with patch("custom_components.embyha.coordinator._sign_path", side_effect=lambda h, p, e: p):
             final_data = await coord._async_update_data()
 
         # Page 1 was published progressively before page 2 completed
@@ -205,14 +205,14 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
             mock_entry = MagicMock()
             mock_entry.entry_id = "entry_ms"
             mock_entry.data = {
-                CONF_SERVER_URL: "http://jellyfin.local:8096",
+                CONF_SERVER_URL: "http://emby.local:8096",
                 "api_key": "test_key",
                 CONF_USER_ID: "user_1",
             }
             mock_entry.options = {} if opt_value is None else {CONF_INCLUDE_MEDIA_STREAMS: opt_value}
 
-            api_client = JellyfinApiClient(
-                server_url="http://jellyfin.local:8096",
+            api_client = EmbyApiClient(
+                server_url="http://emby.local:8096",
                 api_key="test_key",
                 session=MagicMock(),
             )
@@ -223,7 +223,7 @@ class TestApiTimeoutAndSetupResilience(unittest.IsolatedAsyncioTestCase):
             api_client.get_storage_info = AsyncMock(return_value=None)
             api_client.get_item_counts = AsyncMock(return_value={})
 
-            coord = JellyHALibraryCoordinator(mock_hass, mock_entry)
+            coord = EmbyHALibraryCoordinator(mock_hass, mock_entry)
             coord._api = api_client
             coord._server_name = "TestServer"
 
@@ -282,11 +282,11 @@ class TestRemuxSessionCompatibility(unittest.IsolatedAsyncioTestCase):
         ]
         mock_api.get_sessions = AsyncMock(return_value=[dict(s) for s in remux_sessions])
 
-        coord = JellyHASessionCoordinator(mock_hass, mock_entry, mock_api)
+        coord = EmbyHASessionCoordinator(mock_hass, mock_entry, mock_api)
         coord._device_id = "ha_dev_85"
         coord.async_set_updated_data = lambda d: setattr(coord, "data", d)
 
-        with patch("custom_components.jellyha.coordinator._sign_path", side_effect=lambda h, p, e: p):
+        with patch("custom_components.embyha.coordinator._sign_path", side_effect=lambda h, p, e: p):
             # REST path
             result = await coord._async_update_data()
             self.assertEqual(len(result), 2)
@@ -332,28 +332,28 @@ class TestRemuxSessionCompatibility(unittest.IsolatedAsyncioTestCase):
         ]
 
         # Entity initialized with dashed uppercase UUID while session has undashed lowercase UUID
-        user_mp = JellyHAUserMediaPlayer(
+        user_mp = EmbyHAUserMediaPlayer(
             mock_coord,
             mock_entry,
             "01234567-89AB-CDEF-0123-456789ABCDEF",
             "gareth",
-            "JellyHA",
+            "EmbyHA",
         )
         active = user_mp._get_active_session()
         self.assertIsNotNone(active)
         self.assertEqual(active["Id"], "sess_active")
         self.assertEqual(user_mp.media_title, "Arrival")
 
-        user_sensor = JellyHAUserSensor(
+        user_sensor = EmbyHAUserSensor(
             mock_coord,
             mock_entry,
             "01234567-89AB-CDEF-0123-456789ABCDEF",
             "gareth",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertEqual(user_sensor._get_active_session()["Id"], "sess_active")
 
-        active_sessions_sensor = JellyHAActiveSessionsSensor(mock_coord, mock_entry, "JellyHA")
+        active_sessions_sensor = EmbyHAActiveSessionsSensor(mock_coord, mock_entry, "EmbyHA")
         self.assertEqual(active_sessions_sensor.native_value, 1)
         self.assertEqual(len(active_sessions_sensor.extra_state_attributes["sessions"]), 1)
 

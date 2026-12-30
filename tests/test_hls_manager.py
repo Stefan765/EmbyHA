@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.hls_manager import HlsSessionManager, HlsSession, SESSION_TTL_SECONDS
+from custom_components.embyha.hls_manager import HlsSessionManager, HlsSession, SESSION_TTL_SECONDS
 
 
 class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
@@ -26,7 +26,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )
@@ -45,7 +45,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )
@@ -62,7 +62,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )
@@ -79,7 +79,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )
@@ -88,7 +88,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result)
         self.assertIsNone(self.manager.get_session(session.token))
 
-        self.api.stop_active_encoding.assert_called_once_with("play_789", device_id="jellyha-browser")
+        self.api.stop_active_encoding.assert_called_once_with("play_789", device_id="embyha-browser")
         self.api.stop_playback_session.assert_called_once_with("play_789", "item_456")
 
     async def test_terminate_session_by_play_session_id(self):
@@ -98,7 +98,7 @@ class TestHlsSessionManager(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )

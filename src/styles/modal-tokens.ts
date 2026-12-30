@@ -1,5 +1,5 @@
 /**
- * Shared modal scrim & surface design tokens for all JellyHA pop-up dialogs
+ * Shared modal scrim & surface design tokens for all EmbyHA pop-up dialogs
  * (More Information modal, Movie Night Roulette modal, etc.).
  */
 

@@ -1,13 +1,13 @@
-"""Tests to verify that Jellyfin API keys and tokens are never leaked to clients, services, or logs."""
+"""Tests to verify that Emby API keys and tokens are never leaked to clients, services, or logs."""
 import unittest
 import asyncio
 from unittest.mock import MagicMock, AsyncMock, patch
 
 import tests.ha_mock  # Load HA mock environment
-from custom_components.jellyha.coordinator import JellyHALibraryCoordinator
-from custom_components.jellyha.diagnostics import TO_REDACT
-from custom_components.jellyha.services import async_register_services
-from custom_components.jellyha.const import DOMAIN
+from custom_components.embyha.coordinator import EmbyHALibraryCoordinator
+from custom_components.embyha.diagnostics import TO_REDACT
+from custom_components.embyha.services import async_register_services
+from custom_components.embyha.const import DOMAIN
 
 
 class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
@@ -30,20 +30,20 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
         mock_entry = MagicMock()
         mock_entry.entry_id = "test_entry_123"
         mock_entry.data = {
-            "api_key": "SECRET_JELLYFIN_KEY_999",
-            "url": "http://jellyfin.local:8096",
+            "api_key": "SECRET_EMBY_KEY_999",
+            "url": "http://emby.local:8096",
             "user_id": "test_user_id",
         }
         mock_entry.options = {}
 
         mock_api = MagicMock()
-        mock_api._server_url = "http://jellyfin.local:8096"
-        mock_api._api_key = "SECRET_JELLYFIN_KEY_999"
+        mock_api._server_url = "http://emby.local:8096"
+        mock_api._api_key = "SECRET_EMBY_KEY_999"
         mock_api.get_stream_path = lambda entry_id, item_id, item_type="Video", filename=None: (
-            f"/api/jellyha/stream/{entry_id}/{item_id}?media_type={item_type}"
+            f"/api/embyha/stream/{entry_id}/{item_id}?media_type={item_type}"
         )
 
-        coordinator = JellyHALibraryCoordinator(self.mock_hass, mock_entry)
+        coordinator = EmbyHALibraryCoordinator(self.mock_hass, mock_entry)
         coordinator._api = mock_api
 
         raw_audio_item = {
@@ -58,10 +58,10 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
         stream_url = transformed.get("stream_url")
 
         self.assertIsNotNone(stream_url)
-        self.assertNotIn("SECRET_JELLYFIN_KEY_999", stream_url)
+        self.assertNotIn("SECRET_EMBY_KEY_999", stream_url)
         self.assertNotIn("api_key=", stream_url)
         self.assertNotIn("ApiKey=", stream_url)
-        self.assertIn("/api/jellyha/stream/test_entry_123/audio_track_001", stream_url)
+        self.assertIn("/api/embyha/stream/test_entry_123/audio_track_001", stream_url)
         self.assertIn("authSig=", stream_url)
 
     async def test_get_playlists_service_does_not_leak_api_key(self):
@@ -89,7 +89,7 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
         mock_coordinator._api = mock_api
         mock_coordinator.api = mock_api
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator):
             call = MagicMock()
             call.data = {"config_entry_id": "entry_playlists_456"}
             response = await get_playlists_func(call)
@@ -102,7 +102,7 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("SUPER_SECRET_KEY_777", img_url)
             self.assertNotIn("api_key=", img_url)
             self.assertNotIn("ApiKey=", img_url)
-            self.assertIn("/api/jellyha/image/entry_playlists_456/playlist_999/Primary", img_url)
+            self.assertIn("/api/embyha/image/entry_playlists_456/playlist_999/Primary", img_url)
             self.assertIn("authSig=", img_url)
 
     async def test_get_collections_service_does_not_leak_api_key(self):
@@ -131,7 +131,7 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
         mock_coordinator._api = mock_api
         mock_coordinator.api = mock_api
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator):
             call = MagicMock()
             call.data = {"config_entry_id": "entry_collections_789", "include_items": False}
             response = await get_collections_func(call)
@@ -152,8 +152,8 @@ class TestApiKeySecurity(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("ApiKey=", url)
                 self.assertIn("authSig=", url)
 
-            self.assertIn("/api/jellyha/image/entry_collections_789/boxset_101/Primary", img_url)
-            self.assertIn("/api/jellyha/image/entry_collections_789/boxset_101/Backdrop", bd_url)
+            self.assertIn("/api/embyha/image/entry_collections_789/boxset_101/Primary", img_url)
+            self.assertIn("/api/embyha/image/entry_collections_789/boxset_101/Backdrop", bd_url)
 
     def test_diagnostics_redacts_all_key_variants(self):
         """Verify that diagnostics TO_REDACT contains all key variants."""

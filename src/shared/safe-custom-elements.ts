@@ -1,5 +1,5 @@
 /**
- * JellyHA Safe Custom Elements Registration Guard & Scoped Registry Sync
+ * EmbyHA Safe Custom Elements Registration Guard & Scoped Registry Sync
  * 
  * 1. Duplicate Define Prevention (SPA Reloads):
  * In Home Assistant's SPA, when Lovelace resources are updated or cache-busted,
@@ -7,13 +7,13 @@
  * Duplicate define() calls throw a fatal DOMException unless guarded.
  * 
  * 2. Scoped Custom Element Registry Polyfill Sync (HA 2026.10+ & Modern Core Builds):
- * When JellyHA is injected early via add_extra_js_url, it may evaluate before HA's core app.js.
+ * When EmbyHA is injected early via add_extra_js_url, it may evaluate before HA's core app.js.
  * Shortly thereafter, app.js replaces window.customElements with a new ScopedCustomElementRegistry
  * polyfill instance (with empty internal maps). If elements were registered on the native registry
- * prior to this replacement, customElements.get('jellyha-...') returns undefined in Lovelace,
- * causing "Custom element doesn't exist: jellyha-library-card".
+ * prior to this replacement, customElements.get('embyha-...') returns undefined in Lovelace,
+ * causing "Custom element doesn't exist: embyha-library-card".
  * 
- * This module tracks all defined jellyha-* elements and automatically re-synchronizes them
+ * This module tracks all defined embyha-* elements and automatically re-synchronizes them
  * whenever window.customElements is replaced or when Home Assistant finishes frontend bootstrap.
  */
 
@@ -25,11 +25,11 @@ interface ElementRegistration {
 if (typeof window !== 'undefined') {
   // Use a window-level cache so even multiple script evaluations share registrations
   const win = window as any;
-  win.__jellyha_element_cache = win.__jellyha_element_cache || new Map<string, ElementRegistration>();
-  const cache: Map<string, ElementRegistration> = win.__jellyha_element_cache;
+  win.__embyha_element_cache = win.__embyha_element_cache || new Map<string, ElementRegistration>();
+  const cache: Map<string, ElementRegistration> = win.__embyha_element_cache;
 
   /**
-   * Synchronize all cached JellyHA custom elements onto the given registry.
+   * Synchronize all cached EmbyHA custom elements onto the given registry.
    */
   const syncRegistry = (target: CustomElementRegistry | undefined): void => {
     if (!target || typeof target.define !== 'function' || typeof target.get !== 'function') {
@@ -47,19 +47,19 @@ if (typeof window !== 'undefined') {
   };
 
   /**
-   * Wrap a CustomElementRegistry instance with JellyHA guards.
+   * Wrap a CustomElementRegistry instance with EmbyHA guards.
    */
   const wrapRegistry = (reg: CustomElementRegistry | undefined): void => {
-    if (!reg || (reg as any).__jellyha_wrapped) {
+    if (!reg || (reg as any).__embyha_wrapped) {
       return;
     }
-    (reg as any).__jellyha_wrapped = true;
+    (reg as any).__embyha_wrapped = true;
 
     const origDefine = reg.define.bind(reg);
     const origGet = reg.get.bind(reg);
 
     reg.define = function (name: string, constructor: CustomElementConstructor, options?: ElementDefinitionOptions): void {
-      if (typeof name === 'string' && name.startsWith('jellyha-')) {
+      if (typeof name === 'string' && name.startsWith('embyha-')) {
         cache.set(name.toLowerCase(), { constructor, options });
         if (origGet(name)) {
           return;
@@ -73,7 +73,7 @@ if (typeof window !== 'undefined') {
       if (existing) {
         return existing;
       }
-      if (typeof name === 'string' && name.startsWith('jellyha-')) {
+      if (typeof name === 'string' && name.startsWith('embyha-')) {
         const cached = cache.get(name.toLowerCase());
         if (cached) {
           try {
@@ -94,8 +94,8 @@ if (typeof window !== 'undefined') {
   }
 
   // 2. Intercept Object.defineProperty on window to catch app.js replacing window.customElements
-  if (!win.__jellyha_def_hooked) {
-    win.__jellyha_def_hooked = true;
+  if (!win.__embyha_def_hooked) {
+    win.__embyha_def_hooked = true;
     const origDefineProperty = Object.defineProperty;
     Object.defineProperty = function (obj: any, prop: PropertyKey, descriptor: PropertyDescriptor): any {
       const result = origDefineProperty.call(Object, obj, prop, descriptor);

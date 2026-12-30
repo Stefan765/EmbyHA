@@ -1,24 +1,24 @@
 # ==============================================================================
 # !! NOTE: This script has NOT been fully tested in a live environment.
 # !!        AirPlay streaming via pyatv is the only HA-supported method to
-# !!        initiate playback on Apple TV. Adjust JELLYFIN_URL, JELLYFIN_API_KEY,
+# !!        initiate playback on Apple TV. Adjust EMBY_URL, EMBY_API_KEY,
 # !!        and APPLE_TV_ENTITY to match your setup before use.
 # ==============================================================================
-# JellyHA Script Example: Card Click Action -> Play on Apple TV
+# EmbyHA Script Example: Card Click Action -> Play on Apple TV
 # ==============================================================================
 # Description:
 #   Handles playback routing when a user taps, holds, or double-taps a poster
-#   in the JellyHA Library Card. Streams the selected media directly to Apple TV
+#   in the EmbyHA Library Card. Streams the selected media directly to Apple TV
 #   via AirPlay using pyatv (Home Assistant's Apple TV integration).
 #
 # How it works:
 # -------------
-#   This script uses the Jellyfin server's HLS stream URL and sends it to the
+#   This script uses the Emby server's HLS stream URL and sends it to the
 #   Apple TV via media_player.play_media. The Apple TV integration (pyatv) opens
-#   the stream directly using AirPlay — bypassing Infuse, Jellyfin app, or any
+#   the stream directly using AirPlay — bypassing Infuse, Emby app, or any
 #   third-party client entirely.
 #
-#   Deep-linking into Infuse or the Jellyfin tvOS app to play a *specific* item
+#   Deep-linking into Infuse or the Emby tvOS app to play a *specific* item
 #   is NOT supported by Apple TV / tvOS / pyatv as of 2026. This AirPlay approach
 #   is the only reliable method to initiate playback from HA on Apple TV.
 #
@@ -28,33 +28,33 @@
 #    from another integration — the dedicated Apple TV integration by pyatv).
 #      - Settings -> Devices & Services -> Add Integration -> Apple TV
 #      - Pair and connect your Apple TV.
-# 2. Your Jellyfin server must be reachable from Home Assistant.
-# 3. You need a Jellyfin API key (or user token) for authenticated stream URLs.
-#    Get one from: Jellyfin Dashboard -> Administration -> API Keys -> + New Key.
+# 2. Your Emby server must be reachable from Home Assistant.
+# 3. You need a Emby API key (or user token) for authenticated stream URLs.
+#    Get one from: Emby Dashboard -> Administration -> API Keys -> + New Key.
 #
 # Configuration — fill in YOUR values below:
 # ------------------------------------------
-#   JELLYFIN_URL: Base URL of your Jellyfin server (no trailing slash)
+#   EMBY_URL: Base URL of your Emby server (no trailing slash)
 #                 e.g. "http://192.168.1.100:8096"
-#   JELLYFIN_API_KEY: Your Jellyfin API key
+#   EMBY_API_KEY: Your Emby API key
 #   APPLE_TV_ENTITY: Home Assistant entity ID of your Apple TV media player
 #
 # Note on watched status:
-#   Because this method streams via AirPlay and does not go through a Jellyfin
-#   client app, Jellyfin will NOT automatically mark the item as watched when
-#   playback finishes. You can manually mark it via jellyha.mark_watched.
+#   Because this method streams via AirPlay and does not go through a Emby
+#   client app, Emby will NOT automatically mark the item as watched when
+#   playback finishes. You can manually mark it via embyha.mark_watched.
 #
 # Card Configuration (Lovelace YAML):
 # ------------------------------------
-# type: custom:jellyha-library-card
-# entity: sensor.jellyha_library
+# type: custom:embyha-library-card
+# entity: sensor.embyha_library
 # title: "Movies & TV"
 # click_action: call-service
 # click_service: script.card_action_play_on_apple_tv
 #
-# Variables Injected Automatically by JellyHA Library Card:
+# Variables Injected Automatically by EmbyHA Library Card:
 # ---------------------------------------------------------
-# When 'click_action: call-service' is configured, the JellyHA card calls the
+# When 'click_action: call-service' is configured, the EmbyHA card calls the
 # script and injects all media metadata directly into the Jinja template namespace:
 #
 #   - title / name: Media title ("Inception" or "Episode 1")
@@ -64,22 +64,22 @@
 #   - season: Season number (e.g. 1)
 #   - episode: Episode number (e.g. 4)
 #   - year: Release year (e.g. 2025)
-#   - item_id: Jellyfin GUID
+#   - item_id: Emby GUID
 #   - poster_url: Authenticated proxy poster image URL
 #   - series_poster_url: Parent series poster cover URL (episodes)
 #   - backdrop_url: Fanart background image URL
 #   - overview / description: Plot synopsis
 #   - dynamic_range: Dynamic range string ("SDR", "HDR10", "Dolby Vision", "HLG")
 #   - runtime_minutes: Runtime duration in minutes
-#   - jellyfin_url: Direct URL to item in Jellyfin web client
-#   - config_entry_id: Target JellyHA instance ID
+#   - emby_url: Direct URL to item in Emby web client
+#   - config_entry_id: Target EmbyHA instance ID
 #   - action_type: "click", "hold", or "double_tap"
 # ==============================================================================
 
-alias: "JellyHA: Play on Apple TV (AirPlay Stream)"
+alias: "EmbyHA: Play on Apple TV (AirPlay Stream)"
 description: >
-  Streams selected Jellyfin item to Apple TV via AirPlay (pyatv).
-  Triggered by JellyHA Library Card click action.
+  Streams selected Emby item to Apple TV via AirPlay (pyatv).
+  Triggered by EmbyHA Library Card click action.
 mode: queued
 max: 5
 icon: mdi:apple
@@ -88,15 +88,15 @@ icon: mdi:apple
 # !! CONFIGURE THESE VALUES FOR YOUR SETUP !!
 # ==============================================================================
 variables:
-  JELLYFIN_URL: "http://192.168.1.100:8096"       # Your Jellyfin server base URL (no trailing slash)
-  JELLYFIN_API_KEY: "YOUR_JELLYFIN_API_KEY_HERE"  # Jellyfin API key
+  EMBY_URL: "http://192.168.1.100:8096"       # Your Emby server base URL (no trailing slash)
+  EMBY_API_KEY: "YOUR_EMBY_API_KEY_HERE"  # Emby API key
   APPLE_TV_ENTITY: "media_player.living_room_apple_tv"  # Your Apple TV entity ID
 # ==============================================================================
 
 fields:
   item_id:
     name: Item ID
-    description: Jellyfin media item ID
+    description: Emby media item ID
     required: false
     example: "49ed9530ac681f148ca09b91ca7010c8"
     selector:
@@ -149,7 +149,7 @@ fields:
 sequence:
   - choose:
       # ------------------------------------------------------------------------
-      # Case A: Item ID provided (triggered by JellyHA Library Card click)
+      # Case A: Item ID provided (triggered by EmbyHA Library Card click)
       # ------------------------------------------------------------------------
       - conditions:
           - condition: template
@@ -158,14 +158,14 @@ sequence:
           # Log to Home Assistant Logbook
           - action: logbook.log
             data:
-              name: "JellyHA Apple TV Player"
+              name: "EmbyHA Apple TV Player"
               message: >-
                 Streaming {{ media_type | default('Media') }}: {{ title | default(item_id) }}
                 {% if year %}({{ year }}){% endif %} to {{ APPLE_TV_ENTITY }} via AirPlay
               domain: media_player
               entity_id: "{{ APPLE_TV_ENTITY }}"
 
-          # Stream via AirPlay using Jellyfin's direct-play HLS URL.
+          # Stream via AirPlay using Emby's direct-play HLS URL.
           # pyatv opens this URL in the Apple TV's built-in AirPlay player.
           - action: media_player.play_media
             target:
@@ -173,10 +173,10 @@ sequence:
             data:
               # 'url' tells pyatv to open the link directly via AirPlay
               media_content_type: "url"
-              # Jellyfin master.m3u8 HLS stream — direct plays the original file
+              # Emby master.m3u8 HLS stream — direct plays the original file
               # when the format is natively supported; falls back to transcoding otherwise.
               media_content_id: >-
-                {{ JELLYFIN_URL }}/Videos/{{ item_id }}/master.m3u8?api_key={{ JELLYFIN_API_KEY }}&MediaSourceId={{ item_id }}&VideoCodec=h264&AudioCodec=aac,mp3&MaxStreamingBitrate=40000000
+                {{ EMBY_URL }}/Videos/{{ item_id }}/master.m3u8?api_key={{ EMBY_API_KEY }}&MediaSourceId={{ item_id }}&VideoCodec=h264&AudioCodec=aac,mp3&MaxStreamingBitrate=40000000
 
       # ------------------------------------------------------------------------
       # Case B: No item provided — toggle play/pause on Apple TV

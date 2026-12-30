@@ -3,7 +3,7 @@ import {
   filterRouletteItems,
   pickNextRouletteItem,
   RouletteFilters,
-} from '../src/components/jellyha-roulette-modal';
+} from '../src/components/embyha-roulette-modal';
 import type { MediaItem } from '../src/shared/types';
 
 function makeItem(overrides: Partial<MediaItem>): MediaItem {
@@ -15,10 +15,10 @@ function makeItem(overrides: Partial<MediaItem>): MediaItem {
     runtime_minutes: 100,
     genres: ['Sci-Fi'],
     rating: 7.5,
-    poster_url: '/api/jellyha/image/e1/id-1/Primary',
+    poster_url: '/api/embyha/image/e1/id-1/Primary',
     backdrop_url: '',
     date_added: '2026-12-10T00:00:00Z',
-    jellyfin_url: '',
+    emby_url: '',
     is_played: false,
     is_favorite: false,
     ...overrides,

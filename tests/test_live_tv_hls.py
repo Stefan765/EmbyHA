@@ -8,17 +8,17 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.api import JellyfinApiClient, CHROMECAST_LIVE_TV_PROFILE
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.hls_manager import (
+from custom_components.embyha.api import EmbyApiClient, CHROMECAST_LIVE_TV_PROFILE
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.hls_manager import (
     HlsSessionManager,
     LIVE_TV_SESSION_TTL_SECONDS,
     is_live_tv_item,
     open_live_tv_hls_session,
 )
-from custom_components.jellyha.media_source import JellyHAMediaSource
-from custom_components.jellyha.views import JellyHAHlsView
-from custom_components.jellyha.websocket import websocket_resolve_playback
+from custom_components.embyha.media_source import EmbyHAMediaSource
+from custom_components.embyha.views import EmbyHAHlsView
+from custom_components.embyha.websocket import websocket_resolve_playback
 
 
 CHANNEL_ID = "0123456789abcdef0123456789abcdef"
@@ -53,8 +53,8 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         self.hass.data = {DOMAIN: {"hls_manager": self.manager}}
 
         self.session = MagicMock()
-        self.api = JellyfinApiClient(
-            server_url="https://jellyfin.local",
+        self.api = EmbyApiClient(
+            server_url="https://emby.local",
             api_key="super_secret_key",
             session=self.session,
         )
@@ -96,7 +96,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
 
     async def test_open_live_tv_hls_session_auto_opened(self):
         mock_api = MagicMock()
-        mock_api.server_url = "https://jellyfin.local"
+        mock_api.server_url = "https://emby.local"
         mock_api.api_key = "super_secret_key"
         mock_api.get_playback_info = AsyncMock(return_value={
             "PlaySessionId": "ps_live_1",
@@ -108,7 +108,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
                     "LiveStreamId": "ls_abc123",
                     "TranscodingUrl": (
                         f"/videos/{CHANNEL_ID}/live.m3u8"
-                        "?DeviceId=jellyha&MediaSourceId=ms_ch_1&LiveStreamId=ls_abc123"
+                        "?DeviceId=embyha&MediaSourceId=ms_ch_1&LiveStreamId=ls_abc123"
                         "&PlaySessionId=ps_live_1&api_key=super_secret_key"
                     ),
                 }
@@ -117,13 +117,13 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         mock_api.open_live_stream = AsyncMock()
 
         res = await open_live_tv_hls_session(
-            self.hass, "entry_1", "user_1", CHANNEL_ID, mock_api, device_id="jellyha"
+            self.hass, "entry_1", "user_1", CHANNEL_ID, mock_api, device_id="embyha"
         )
 
         mock_api.open_live_stream.assert_not_called()
         self.assertEqual(res["mime_type"], "application/x-mpegURL")
         self.assertEqual(res["live_stream_id"], "ls_abc123")
-        self.assertIn(f"/api/jellyha/hls/{res['token']}/live.m3u8?", res["url"])
+        self.assertIn(f"/api/embyha/hls/{res['token']}/live.m3u8?", res["url"])
         self.assertIn("LiveStreamId=ls_abc123", res["url"])
         self.assertNotIn("super_secret_key", res["url"])
         self.assertNotIn("api_key=", res["url"])
@@ -135,7 +135,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
 
     async def test_open_live_tv_hls_session_falls_back_to_open_live_stream(self):
         mock_api = MagicMock()
-        mock_api.server_url = "https://jellyfin.local"
+        mock_api.server_url = "https://emby.local"
         mock_api.api_key = "super_secret_key"
         mock_api.get_playback_info = AsyncMock(return_value={
             "PlaySessionId": "ps_live_2",
@@ -177,10 +177,10 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
             item_id=CHANNEL_ID,
             play_session_id="ps_live_3",
             media_source_id="ms_3",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret",
             api=mock_api,
-            device_id="jellyha",
+            device_id="embyha",
             live_stream_id="ls_tuner_1",
             ttl_seconds=LIVE_TV_SESSION_TTL_SECONDS,
         )
@@ -191,13 +191,13 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
 
         terminated = await self.manager.terminate_session(session.token)
         self.assertTrue(terminated)
-        mock_api.stop_active_encoding.assert_called_once_with("ps_live_3", device_id="jellyha")
+        mock_api.stop_active_encoding.assert_called_once_with("ps_live_3", device_id="embyha")
         mock_api.stop_playback_session.assert_called_once_with(
             "ps_live_3", CHANNEL_ID, live_stream_id="ls_tuner_1"
         )
         mock_api.close_live_stream.assert_not_called()
 
-        # Case 2: Stream had started (FFmpeg ran, Jellyfin kill timer handles consumer count) ->
+        # Case 2: Stream had started (FFmpeg ran, Emby kill timer handles consumer count) ->
         # inactivity reap must NOT pass live_stream_id (prevents killing other viewers on same channel)
         mock_api.reset_mock()
         started_session = self.manager.create_session(
@@ -205,10 +205,10 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
             item_id=CHANNEL_ID,
             play_session_id="ps_live_started",
             media_source_id="ms_3",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret",
             api=mock_api,
-            device_id="jellyha",
+            device_id="embyha",
             live_stream_id="ls_shared",
             ttl_seconds=LIVE_TV_SESSION_TTL_SECONDS,
         )
@@ -217,17 +217,17 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         mock_api.stop_playback_session.assert_called_once_with("ps_live_started", CHANNEL_ID)
         mock_api.close_live_stream.assert_not_called()
 
-        # Case 3: Explicit user stop -> reports live_stream_id once (matching jellyfin-chromecast)
+        # Case 3: Explicit user stop -> reports live_stream_id once (matching emby-chromecast)
         mock_api.reset_mock()
         explicit_session = self.manager.create_session(
             entry_id="entry_1",
             item_id=CHANNEL_ID,
             play_session_id="ps_live_explicit",
             media_source_id="ms_3",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret",
             api=mock_api,
-            device_id="jellyha",
+            device_id="embyha",
             live_stream_id="ls_explicit",
             ttl_seconds=LIVE_TV_SESSION_TTL_SECONDS,
         )
@@ -248,7 +248,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
             item_id=CHANNEL_ID,
             play_session_id="ps_live_4",
             media_source_id="ms_4",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=mock_api,
             live_stream_id="ls_xyz",
@@ -259,7 +259,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         mock_resp.text = AsyncMock(return_value="#EXTM3U\n#EXTINF:3.0,\nseg0.ts?api_key=secret_key\n")
         mock_api.session.get.return_value.__aenter__.return_value = mock_resp
 
-        view = JellyHAHlsView(self.hass)
+        view = EmbyHAHlsView(self.hass)
         request = MagicMock()
         request.query = {}
         request.headers = {}
@@ -273,12 +273,12 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(kwargs["params"]["PlaySessionId"], "ps_live_4")
 
     async def test_hyphenated_uuid_in_transcoding_url_and_hls_view(self):
-        """Regression test for #79: Jellyfin returns hyphenated UUIDs while validate_item_id strips hyphens."""
+        """Regression test for #79: Emby returns hyphenated UUIDs while validate_item_id strips hyphens."""
         hyphenated_id = "d7d19313-4fae-47d9-c266-9e78f21eb246"
         compact_id = "d7d193134fae47d9c2669e78f21eb246"
 
         mock_api = MagicMock()
-        mock_api.server_url = "https://jellyfin.local"
+        mock_api.server_url = "https://emby.local"
         mock_api.api_key = "super_secret_key"
         mock_api.session = MagicMock()
         mock_api._headers = {"X-Emby-Token": "super_secret_key"}
@@ -291,21 +291,21 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
                     "LiveStreamId": "ls_hyph_1",
                     "TranscodingUrl": (
                         f"/videos/{hyphenated_id}/master.m3u8"
-                        "?DeviceId=jellyha&LiveStreamId=ls_hyph_1&api_key=super_secret_key"
+                        "?DeviceId=embyha&LiveStreamId=ls_hyph_1&api_key=super_secret_key"
                     ),
                 }
             ],
         })
 
         res = await open_live_tv_hls_session(
-            self.hass, "entry_1", "user_1", compact_id, mock_api, device_id="jellyha"
+            self.hass, "entry_1", "user_1", compact_id, mock_api, device_id="embyha"
         )
         # Should extract clean relative master.m3u8 without redundant /Videos/<hyphenated-id>/
-        self.assertIn(f"/api/jellyha/hls/{res['token']}/master.m3u8?", res["url"])
+        self.assertIn(f"/api/embyha/hls/{res['token']}/master.m3u8?", res["url"])
         self.assertNotIn(hyphenated_id, res["url"])
 
         # Even if a client or sub-playlist requests /Videos/<hyphenated-id>/main.m3u8,
-        # JellyHAHlsView must NOT return 403 Token item mismatch.
+        # EmbyHAHlsView must NOT return 403 Token item mismatch.
         mock_resp = AsyncMock()
         mock_resp.status = 200
         mock_resp.text = AsyncMock(
@@ -313,14 +313,14 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         )
         mock_api.session.get.return_value.__aenter__.return_value = mock_resp
 
-        view = JellyHAHlsView(self.hass)
+        view = EmbyHAHlsView(self.hass)
         request = MagicMock()
         request.query = {}
         request.headers = {}
 
         resp = await view.get(request, token=res["token"], path=f"Videos/{hyphenated_id}/master.m3u8")
         self.assertEqual(resp.status, 200)
-        self.assertIn(f"/api/jellyha/hls/{res['token']}/live.m3u8", resp.text)
+        self.assertIn(f"/api/embyha/hls/{res['token']}/live.m3u8", resp.text)
         self.assertNotIn("super_secret_key", resp.text)
 
     async def test_hls_view_strips_leading_api_key_preserving_query_mark(self):
@@ -334,7 +334,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
             item_id=CHANNEL_ID,
             play_session_id="ps_first_key",
             media_source_id="ms_1",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=mock_api,
             live_stream_id="ls_1",
@@ -351,7 +351,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         )
         mock_api.session.get.return_value.__aenter__.return_value = mock_resp
 
-        view = JellyHAHlsView(self.hass)
+        view = EmbyHAHlsView(self.hass)
         request = MagicMock()
         request.query = {}
         request.headers = {}
@@ -374,13 +374,13 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
             item_id=CHANNEL_ID,
             play_session_id="ps_cors",
             media_source_id="ms_1",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=mock_api,
             live_stream_id="ls_cors",
         )
 
-        view = JellyHAHlsView(self.hass)
+        view = EmbyHAHlsView(self.hass)
         self.assertFalse(hasattr(view, "options"))
 
         request = MagicMock()
@@ -413,10 +413,10 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
 
     async def test_media_source_resolves_live_tv_as_hls_and_movie_as_static(self):
         mock_api = MagicMock()
-        mock_api.server_url = "https://jellyfin.local"
+        mock_api.server_url = "https://emby.local"
         mock_api.api_key = "secret_key"
         mock_api.get_stream_path = MagicMock(
-            return_value=f"/api/jellyha/stream/entry_1/Videos/{MOVIE_ID}/Test_Movie"
+            return_value=f"/api/embyha/stream/entry_1/Videos/{MOVIE_ID}/Test_Movie"
         )
         mock_api.get_playback_info = AsyncMock(return_value={
             "PlaySessionId": "ps_ms_1",
@@ -442,7 +442,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         mock_entry.runtime_data.library = mock_coordinator
         self.hass.config_entries.async_get_entry.return_value = mock_entry
 
-        source = JellyHAMediaSource(self.hass)
+        source = EmbyHAMediaSource(self.hass)
 
         # 1a. Live TV channel targeting Chromecast -> clean alias URL (no master.m3u8?DeviceId=...)
         mock_api.get_item = AsyncMock(return_value={
@@ -456,7 +456,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         cast_item.target_media_player = "media_player.living_room_tv"
         cast_res = await source.async_resolve_media(cast_item)
         self.assertEqual(cast_res.mime_type, "application/x-mpegURL")
-        self.assertTrue(cast_res.url.startswith("/api/jellyha/hls/"))
+        self.assertTrue(cast_res.url.startswith("/api/embyha/hls/"))
         self.assertTrue(cast_res.url.endswith("/One%20Adria"))
         self.assertNotIn("?", cast_res.url)
         self.assertNotIn("secret_key", cast_res.url)
@@ -481,7 +481,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(browser_session.upstream_playlist, "live.m3u8")
         self.assertNotIn("StartTimeTicks", browser_session.initial_params)
 
-        # Verify JellyHAHlsView proxies the alias path to Jellyfin with stored initial_params
+        # Verify EmbyHAHlsView proxies the alias path to Emby with stored initial_params
         mock_api.session = MagicMock()
         mock_api._headers = {"X-Emby-Token": "secret_key"}
         mock_resp = AsyncMock()
@@ -489,7 +489,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         mock_resp.text = AsyncMock(return_value="#EXTM3U\n#EXTINF:3.0,\nhls/abc/abc0.ts\n")
         mock_api.session.get.return_value.__aenter__.return_value = mock_resp
 
-        view = JellyHAHlsView(self.hass)
+        view = EmbyHAHlsView(self.hass)
         req = MagicMock()
         req.query = {}
         req.headers = {}
@@ -521,12 +521,12 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         movie_item.identifier = f"entry_1/item/{MOVIE_ID}"
         movie_res = await source.async_resolve_media(movie_item)
         self.assertEqual(movie_res.mime_type, "video/mp4")
-        self.assertIn("/api/jellyha/stream/entry_1/Videos/", movie_res.url)
+        self.assertIn("/api/embyha/stream/entry_1/Videos/", movie_res.url)
 
     async def test_websocket_resolve_playback_live_tv(self):
         connection = MagicMock()
         mock_api = MagicMock()
-        mock_api.server_url = "https://jellyfin.local"
+        mock_api.server_url = "https://emby.local"
         mock_api.api_key = "secret_key"
         mock_api.get_item = AsyncMock(return_value={
             "Id": CHANNEL_ID,
@@ -561,7 +561,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
 
         msg = {
             "id": 99,
-            "type": "jellyha/resolve_playback",
+            "type": "embyha/resolve_playback",
             "item_id": CHANNEL_ID,
             "config_entry_id": "entry_1",
         }
@@ -571,7 +571,7 @@ class TestLiveTvApiAndHls(unittest.IsolatedAsyncioTestCase):
         res = connection.send_result.call_args[0][1]
         self.assertEqual(res["play_method"], "Transcode")
         self.assertEqual(res["mime_type"], "application/x-mpegURL")
-        self.assertIn("/api/jellyha/hls/", res["url"])
+        self.assertIn("/api/embyha/hls/", res["url"])
         self.assertIn("LiveStreamId=ls_ws_1", res["url"])
         self.assertNotIn("secret_key", res["url"])
 

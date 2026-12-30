@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.views import JellyHAHlsView
-from custom_components.jellyha.hls_manager import HlsSessionManager
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.views import EmbyHAHlsView
+from custom_components.embyha.hls_manager import HlsSessionManager
 
 
 class TestHlsProxyView(unittest.IsolatedAsyncioTestCase):
@@ -20,7 +20,7 @@ class TestHlsProxyView(unittest.IsolatedAsyncioTestCase):
         self.api = MagicMock()
         self.api.session = MagicMock()
         self.api._headers = {"X-Emby-Token": "secret"}
-        self.hls_view = JellyHAHlsView(self.hass)
+        self.hls_view = EmbyHAHlsView(self.hass)
 
     async def test_unknown_token_returns_404(self):
         """Verify request with unknown token returns 404."""
@@ -38,12 +38,12 @@ class TestHlsProxyView(unittest.IsolatedAsyncioTestCase):
             item_id="item_456",
             play_session_id="play_789",
             media_source_id="ms_001",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )
 
-        mock_jellyfin_playlist = (
+        mock_emby_playlist = (
             "#EXTM3U\n"
             "#EXT-X-VERSION:3\n"
             "#EXT-X-STREAM-INF:BANDWIDTH=3000000\n"
@@ -54,7 +54,7 @@ class TestHlsProxyView(unittest.IsolatedAsyncioTestCase):
 
         mock_resp = AsyncMock()
         mock_resp.status = 200
-        mock_resp.text = AsyncMock(return_value=mock_jellyfin_playlist)
+        mock_resp.text = AsyncMock(return_value=mock_emby_playlist)
 
         # Context manager for session.get
         self.api.session.get.return_value.__aenter__.return_value = mock_resp

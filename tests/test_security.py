@@ -1,7 +1,7 @@
 import unittest
 import tests.ha_mock  # Load HA mock environment
 
-from custom_components.jellyha.security import (
+from custom_components.embyha.security import (
     ALLOWED_GENERAL_COMMANDS,
     ALLOWED_HLS_EXTENSIONS,
     ALLOWED_IMAGE_FORMATS,
@@ -111,7 +111,7 @@ class TestSecurityValidation(unittest.TestCase):
                     validate_session_id(s)
 
     def test_general_command_validation(self) -> None:
-        """Ensure general commands only allow whitelisted Jellyfin commands."""
+        """Ensure general commands only allow whitelisted Emby commands."""
         for cmd in ["SetVolume", "Mute", "Unmute", "ToggleMute", "VolumeUp", "VolumeDown", "DisplayMessage"]:
             with self.subTest(cmd=cmd):
                 self.assertTrue(is_valid_general_command(cmd))
@@ -132,7 +132,7 @@ class TestSecurityValidation(unittest.TestCase):
                     validate_general_command(cmd)
 
     def test_allowed_types(self) -> None:
-        """Ensure allowed image types and media types match Jellyfin standards."""
+        """Ensure allowed image types and media types match Emby standards."""
         self.assertIn("Primary", ALLOWED_IMAGE_TYPES)
         self.assertIn("Backdrop", ALLOWED_IMAGE_TYPES)
         self.assertIn("Thumb", ALLOWED_IMAGE_TYPES)

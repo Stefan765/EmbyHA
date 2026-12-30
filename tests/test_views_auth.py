@@ -7,10 +7,10 @@ from unittest.mock import MagicMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.views import (
-    JellyHAImageView,
-    JellyHAStreamView,
-    JellyHASubtitleView,
+from custom_components.embyha.views import (
+    EmbyHAImageView,
+    EmbyHAStreamView,
+    EmbyHASubtitleView,
 )
 
 
@@ -19,9 +19,9 @@ class TestViewsAuthentication(unittest.IsolatedAsyncioTestCase):
         self.hass = MagicMock()
         self.hass.config_entries.async_get_entry.return_value = None
         self.hass.config_entries.async_entries.return_value = []
-        self.stream_view = JellyHAStreamView(self.hass)
-        self.subtitle_view = JellyHASubtitleView(self.hass)
-        self.image_view = JellyHAImageView(self.hass)
+        self.stream_view = EmbyHAStreamView(self.hass)
+        self.subtitle_view = EmbyHASubtitleView(self.hass)
+        self.image_view = EmbyHAImageView(self.hass)
 
     async def test_stream_view_rejects_unvalidated_auth_sig_query(self):
         """Verify that passing ?authSig=fake does NOT grant access without valid signature."""
@@ -106,7 +106,7 @@ class TestViewsAuthentication(unittest.IsolatedAsyncioTestCase):
         mock_request.query = {"authSig": sensitive_auth_sig, "width": "300"}
         mock_request.headers = {}
 
-        with self.assertLogs("custom_components.jellyha.views", level=logging.DEBUG) as cm:
+        with self.assertLogs("custom_components.embyha.views", level=logging.DEBUG) as cm:
             await self.image_view.get(
                 mock_request,
                 entry_id="01KMBE8QY54E8PPTNKYYD3FXGT",
@@ -120,7 +120,7 @@ class TestViewsAuthentication(unittest.IsolatedAsyncioTestCase):
 
     async def test_coordinator_signs_cached_image_urls_with_content_user(self):
         """Verify coordinator signs cached Primary and Backdrop URLs with use_content_user=True so closing a private browser WS session does not invalidate cached URLs."""
-        import custom_components.jellyha.coordinator as coord_mod
+        import custom_components.embyha.coordinator as coord_mod
         from unittest.mock import patch
 
         mock_entry = MagicMock()
@@ -128,7 +128,7 @@ class TestViewsAuthentication(unittest.IsolatedAsyncioTestCase):
         mock_entry.data = {"refresh_interval": 300}
         mock_entry.options = {}
 
-        coordinator = coord_mod.JellyHALibraryCoordinator(self.hass, mock_entry)
+        coordinator = coord_mod.EmbyHALibraryCoordinator(self.hass, mock_entry)
         calls = []
 
         def fake_sign_path(hass, path, expiration=None, *, refresh_token_id=None, use_content_user=False):

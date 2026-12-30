@@ -1,22 +1,22 @@
 # ==============================================================================
-# JellyHA Script Example: Search and Play Specific Series & Episode Name
+# EmbyHA Script Example: Search and Play Specific Series & Episode Name
 # ==============================================================================
 # Description:
-#   A reusable Home Assistant script that searches your Jellyfin library for a
+#   A reusable Home Assistant script that searches your Emby library for a
 #   TV series by title, finds a specific episode inside that series by title
 #   (or season and episode numbers), and immediately starts playback on your
 #   chosen media player.
 #
 # Usage:
 #   Call this script directly from voice assistants, dashboard buttons, or NFC tags:
-#     action: script.jellyha_search_and_play_episode
+#     action: script.embyha_search_and_play_episode
 #     data:
 #       series: "Breaking Bad"
 #       episode_title: "Ozymandias"
 #       target_player: media_player.living_room_tv
 # ==============================================================================
 
-alias: "JellyHA: Search and Play Episode by Name"
+alias: "EmbyHA: Search and Play Episode by Name"
 description: "Finds a TV show series and plays a specific episode by episode name"
 mode: restart
 icon: mdi:television-play
@@ -44,9 +44,9 @@ fields:
 
 sequence:
   # ----------------------------------------------------------------------------
-  # Step 1: Search for the TV Series by title to retrieve its Jellyfin ID
+  # Step 1: Search for the TV Series by title to retrieve its Emby ID
   # ----------------------------------------------------------------------------
-  - action: jellyha.search
+  - action: embyha.search
     data:
       query: "{{ series }}"
       media_type: Series
@@ -67,7 +67,7 @@ sequence:
       # ------------------------------------------------------------------------
       # Step 3: Search for the Episode title INSIDE that specific series
       # ------------------------------------------------------------------------
-      - action: jellyha.search
+      - action: embyha.search
         data:
           query: "{{ episode_title }}"
           media_type: Episode
@@ -89,7 +89,7 @@ sequence:
           # Informational log in Home Assistant Logbook
           - action: logbook.log
             data:
-              name: "JellyHA Episode Player"
+              name: "EmbyHA Episode Player"
               message: "Playing {{ ep['series_name'] }} - S{{ ep['season'] }}E{{ ep['episode'] }}: {{ ep['name'] }} on {{ player }}"
               domain: media_player
               entity_id: "{{ player }}"
@@ -105,11 +105,11 @@ sequence:
         else:
           - action: notify.persistent_notification
             data:
-              title: "JellyHA Episode Search"
+              title: "EmbyHA Episode Search"
               message: "Episode '{{ episode_title }}' was not found in '{{ found_series_name }}'."
 
     else:
       - action: notify.persistent_notification
         data:
-          title: "JellyHA Series Search"
-          message: "TV Series '{{ series }}' was not found in your Jellyfin library."
+          title: "EmbyHA Series Search"
+          message: "TV Series '{{ series }}' was not found in your Emby library."

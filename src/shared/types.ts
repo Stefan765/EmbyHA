@@ -1,5 +1,5 @@
 /**
- * Type definitions for JellyHA Library Card
+ * Type definitions for EmbyHA Library Card
  */
 
 // Home Assistant types
@@ -81,7 +81,7 @@ export interface MediaItem {
     series_poster_url?: string;
     backdrop_url: string;
     date_added: string;
-    jellyfin_url: string;
+    emby_url: string;
     is_played?: boolean;
     unplayed_count?: number;
     is_favorite?: boolean;
@@ -124,7 +124,7 @@ export interface PlayTarget {
     show_entity?: boolean;       // Alias for show_entity_name
 }
 
-export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
+export interface EmbyHALibraryCardConfig extends LovelaceCardConfig {
     entity: string;
     title?: string;
     layout?: 'carousel' | 'grid' | 'list' | 'featured';
@@ -154,9 +154,9 @@ export interface JellyHALibraryCardConfig extends LovelaceCardConfig {
     rating_source?: 'auto' | 'imdb' | 'tmdb';
     new_badge_days?: number;
     horizontal_alignment?: 'left' | 'center';
-    click_action?: 'jellyfin' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
-    hold_action?: 'jellyfin' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
-    double_tap_action?: 'jellyfin' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
+    click_action?: 'emby' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
+    hold_action?: 'emby' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
+    double_tap_action?: 'emby' | 'more-info' | 'cast' | 'trailer' | 'call-service' | 'play-browser' | 'play-client' | 'none';
     click_service?: string;
     click_service_data?: Record<string, any>;
     hold_service?: string;
@@ -239,7 +239,7 @@ export interface NowPlayingSensorData {
     segment_end_seconds?: number;
 }
 
-export interface JellyHANowPlayingCardConfig extends LovelaceCardConfig {
+export interface EmbyHANowPlayingCardConfig extends LovelaceCardConfig {
     entity: string;
     title?: string;
     show_title?: boolean;

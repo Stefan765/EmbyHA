@@ -7,14 +7,14 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.api import JellyfinApiClient, BROWSER_DEVICE_PROFILE
+from custom_components.embyha.api import EmbyApiClient, BROWSER_DEVICE_PROFILE
 
 
 class TestApiPlaybackInfo(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.session = MagicMock()
-        self.api = JellyfinApiClient(
-            server_url="https://jellyfin.example.com",
+        self.api = EmbyApiClient(
+            server_url="https://emby.example.com",
             api_key="test_api_key",
             session=self.session,
         )
@@ -38,7 +38,7 @@ class TestApiPlaybackInfo(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hls_profile["VideoCodec"], "h264")
         self.assertEqual(hls_profile["AudioCodec"], "aac")
 
-        # Verify DeviceProfile does not contain non-GUID string Id which Jellyfin rejects
+        # Verify DeviceProfile does not contain non-GUID string Id which Emby rejects
         self.assertNotIn("Id", BROWSER_DEVICE_PROFILE)
 
     async def test_get_playback_info_wraps_device_profile(self):
@@ -77,7 +77,7 @@ class TestApiPlaybackInfo(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(args[0][1], "/Videos/ActiveEncodings")
         params = args[1]["params"]
         self.assertEqual(params.get("PlaySessionId"), "session_12345")
-        self.assertIn("jellyha-browser", (params.get("DeviceId"), params.get("deviceId")))
+        self.assertIn("embyha-browser", (params.get("DeviceId"), params.get("deviceId")))
 
     async def test_stop_playback_session(self):
         """Verify stop_playback_session sends POST /Sessions/Playing/Stopped."""

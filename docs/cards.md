@@ -1,23 +1,23 @@
 # Dashboard Cards Configuration
 
-JellyHA provides two custom Lovelace cards for Home Assistant:
-- **JellyHA Library Card** (`custom:jellyha-library-card`): Browse and play your media collection with Carousel, Grid, List, and Featured layouts.
-- **JellyHA Now Playing Card** (`custom:jellyha-now-playing-card`): View active playback, metadata, and control media sessions with blurred dynamic backdrops.
+EmbyHA provides two custom Lovelace cards for Home Assistant:
+- **EmbyHA Library Card** (`custom:embyha-library-card`): Browse and play your media collection with Carousel, Grid, List, and Featured layouts.
+- **EmbyHA Now Playing Card** (`custom:embyha-now-playing-card`): View active playback, metadata, and control media sessions with blurred dynamic backdrops.
 
-Both cards feature a full visual configuration editor in the Home Assistant dashboard UI (Add Card -> search for "JellyHA"). YAML configuration is optional.
+Both cards feature a full visual configuration editor in the Home Assistant dashboard UI (Add Card -> search for "EmbyHA"). YAML configuration is optional.
 
 ---
 
-## JellyHA Library Card
+## EmbyHA Library Card
 
-The Library Card displays media items from your Jellyfin library with rich artwork, badges, ratings, and custom interaction triggers.
+The Library Card displays media items from your Emby library with rich artwork, badges, ratings, and custom interaction triggers.
 
 ### Basic YAML Configuration
 
 ```yaml
-type: custom:jellyha-library-card
-entity: sensor.jellyha_library
-title: Jellyfin Library
+type: custom:embyha-library-card
+entity: sensor.embyha_library
+title: Emby Library
 layout: carousel
 media_type: both
 items_per_page: 3
@@ -28,8 +28,8 @@ max_pages: 5
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `entity` | string | **Required** | The sensor entity ID (e.g. `sensor.jellyha_library`) |
-| `title` | string | `Jellyfin Library` | Card header title |
+| `entity` | string | **Required** | The sensor entity ID (e.g. `sensor.embyha_library`) |
+| `title` | string | `Emby Library` | Card header title |
 | `layout` | string | `carousel` | Layout mode: `carousel`, `grid`, `list`, or `featured` |
 | `media_type` | string | `both` | Media filter: `movies`, `series`, `next_up`, or `both` |
 | `tv_content` | string | `series` | Content type when TV shows are active: `series` (Shows / Series) or `episodes` (Individual Episodes) |
@@ -39,20 +39,20 @@ max_pages: 5
 | `max_pages` | number | `5` | Maximum number of pages to display (set to `0` for infinite pagination) |
 | `auto_swipe_interval` | number | `0` | Auto-scroll interval in seconds (`0` = disabled) |
 | `new_badge_days` | number | `3` | Items added within X days display a "New" badge |
-| `click_action` | string | `more-info` | Action on single tap: `more-info`, `play-browser`, `play-client`, `cast`, `jellyfin`, `trailer`, `call-service` (Run Script), or `none` |
+| `click_action` | string | `more-info` | Action on single tap: `more-info`, `play-browser`, `play-client`, `cast`, `emby`, `trailer`, `call-service` (Run Script), or `none` |
 | `click_service` | string | `''` | Target Home Assistant script entity to execute on tap (e.g. `script.card_action_play_on_wholpin`) |
-| `hold_action` | string | `jellyfin` | Action on press and hold: `jellyfin`, `play-browser`, `play-client`, `cast`, `more-info`, `trailer`, `call-service`, or `none` |
+| `hold_action` | string | `emby` | Action on press and hold: `emby`, `play-browser`, `play-client`, `cast`, `more-info`, `trailer`, `call-service`, or `none` |
 | `hold_service` | string | `''` | Target Home Assistant script entity to execute on press and hold |
-| `double_tap_action` | string | `none` | Action on double tap: `jellyfin`, `play-browser`, `play-client`, `cast`, `more-info`, `trailer`, `call-service`, or `none` |
+| `double_tap_action` | string | `none` | Action on double tap: `emby`, `play-browser`, `play-client`, `cast`, `more-info`, `trailer`, `call-service`, or `none` |
 | `double_tap_service` | string | `''` | Target Home Assistant script entity to execute on double tap |
 | `enable_browser_player` | boolean | `true` | Enable "Play in Browser" option in card actions and More Information dialog |
 | `enable_custom_play_actions` | boolean | `false` | Enable custom playback targets in the More Information dialog via `modal_play_actions` |
 | `modal_play_actions` | list | `[]` | List of custom play targets (`client`, `browser`, `cast`, `script`) displayed in the More Info dialog |
-| `default_client_device` | string | `''` | Default `media_player` entity used when action is set to `play-client` (filtered to JellyHA client devices in visual editor) |
+| `default_client_device` | string | `''` | Default `media_player` entity used when action is set to `play-client` (filtered to EmbyHA client devices in visual editor) |
 | `default_cast_device` | string | `''` | Default `media_player` entity used when action is set to `cast` (filtered to Google Cast devices in visual editor) |
-| `subtitle_mode` | string | `auto` | Subtitle strategy for casting and browser playback: `auto` (Jellyfin user profile with English fallback), `none` (disabled), `forced_only`, or `custom` |
+| `subtitle_mode` | string | `auto` | Subtitle strategy for casting and browser playback: `auto` (Emby user profile with English fallback), `none` (disabled), `forced_only`, or `custom` |
 | `subtitle_language` | string | `''` | Prioritized comma-separated subtitle language codes/names when `subtitle_mode` is `custom` (e.g. `sl, en` or `slv, eng`) for casting and browser playback |
-| `show_now_playing` | boolean | `true` | Display interactive "Now Playing" overlay with status and controls (Play/Pause, Stop, Rewind) directly on posters for active playback devices (Chromecast, Jellyfin TV client, mobile/session players). Multiple posters can display overlays simultaneously if different media items are playing on separate devices. |
+| `show_now_playing` | boolean | `true` | Display interactive "Now Playing" overlay with status and controls (Play/Pause, Stop, Rewind) directly on posters for active playback devices (Chromecast, Emby TV client, mobile/session players). Multiple posters can display overlays simultaneously if different media items are playing on separate devices. |
 | `show_title` | boolean | `true` | Display media title text |
 | `show_year` | boolean | `true` | Display release year |
 | `show_ratings` | boolean | `true` | Display community rating score |
@@ -82,37 +82,37 @@ max_pages: 5
 
 ### Playback Support & Options
 
-JellyHA provides flexible playback options configurable for single tap (`click_action`), hold (`hold_action`), double tap (`double_tap_action`), or through the More Information dialog's target picker (`modal_play_actions`).
+EmbyHA provides flexible playback options configurable for single tap (`click_action`), hold (`hold_action`), double tap (`double_tap_action`), or through the More Information dialog's target picker (`modal_play_actions`).
 
 #### Cast to Chromecast (`cast`)
 Stream media directly to Google Cast devices (Chromecast Gen 1, Ultra, Chromecast with Google TV, Nest Hub smart displays, and Android TV Cast receivers).
 - **Configuration**: Set `click_action: cast` (or `hold_action` / `double_tap_action`) and define `default_cast_device: media_player.living_room_chromecast`.
 - **Subtitle Support**: **Supported**.
   - Subtitle auto-selection and language preferences are controlled via `subtitle_mode` (`auto`, `none`, `forced_only`, `custom`) and `subtitle_language` (e.g. `sl, en` or `slv, eng`).
-  - JellyHA automatically fetches matching text subtitle streams from Jellyfin, converts them to WebVTT, and injects them directly into the Cast media manifest.
+  - EmbyHA automatically fetches matching text subtitle streams from Emby, converts them to WebVTT, and injects them directly into the Cast media manifest.
 
-#### Play on Jellyfin Client (`play-client`)
-Initiate native DirectPlay playback directly inside supported Jellyfin client applications via Jellyfin's remote session control protocol (`POST /Sessions/{sessionId}/Playing`).
-- **Configuration**: Set `click_action: play-client` and specify `default_client_device: media_player.jellyha_device_living_room_tv`.
-- **How it works**: When tapped, JellyHA sends `jellyha.session_play` to the active client session, and the native Jellyfin app starts playing immediately without Chromecast transcoding overhead.
-- *Note*: The Jellyfin client app must be running / open on the target device for an active session to exist.
+#### Play on Emby Client (`play-client`)
+Initiate native DirectPlay playback directly inside supported Emby client applications via Emby's remote session control protocol (`POST /Sessions/{sessionId}/Playing`).
+- **Configuration**: Set `click_action: play-client` and specify `default_client_device: media_player.embyha_device_living_room_tv`.
+- **How it works**: When tapped, EmbyHA sends `embyha.session_play` to the active client session, and the native Emby app starts playing immediately without Chromecast transcoding overhead.
+- *Note*: The Emby client app must be running / open on the target device for an active session to exist.
 - **Supported Clients (some of them)**:
-  - **Android TV / Google TV / Fire TV** (official Jellyfin for Android TV app)
+  - **Android TV / Google TV / Fire TV** (official Emby for Android TV app)
   - **Moonfin for Android** (Android phone/tablet client with full remote playback support)
-  - **Jellyfin Web** (desktop & mobile web browsers)
-  - **Jellyfin Media Player (JMP)** / Desktop (Windows, macOS, Linux)
+  - **Emby Web** (desktop & mobile web browsers)
+  - **Emby Media Player (JMP)** / Desktop (Windows, macOS, Linux)
   - **Wholphin** (Android TV client)
-  - **Roku** (official Jellyfin for Roku app)
+  - **Roku** (official Emby for Roku app)
 - **Client Limitations & Notes**:
-  - **Official Jellyfin Mobile for Android**: The official Jellyfin Android mobile app does not currently implement the incoming remote play receiver protocol (meaning `/Sessions/{id}/Playing` commands are ignored by the app). To remotely trigger playback on Android phones or tablets, use other clients like **Moonfin for Android** or the browser web client.
-  - **Official Jellyfin iOS / Swiftfin**: Remote playback initiation is currently not supported by these client apps.
-- **Subtitle Support**: Subtitle selection is handled natively inside each client app according to the user's Jellyfin account profile preferences and in-player audio/subtitle menus.
+  - **Official Emby Mobile for Android**: The official Emby Android mobile app does not currently implement the incoming remote play receiver protocol (meaning `/Sessions/{id}/Playing` commands are ignored by the app). To remotely trigger playback on Android phones or tablets, use other clients like **Moonfin for Android** or the browser web client.
+  - **Official Emby iOS / Swiftfin**: Remote playback initiation is currently not supported by these client apps.
+- **Subtitle Support**: Subtitle selection is handled natively inside each client app according to the user's Emby account profile preferences and in-player audio/subtitle menus.
 
 #### Play in Browser (`play-browser`)
-Stream media directly inside Home Assistant dashboards using a dedicated authenticated HTML5 browser player (`<jellyha-browser-player>`).
+Stream media directly inside Home Assistant dashboards using a dedicated authenticated HTML5 browser player (`<embyha-browser-player>`).
 - **Configuration**: Set `click_action: play-browser`.
 - **Subtitles & Closed Captions**: **Supported**.
-  - The browser player automatically extracts text-based subtitle streams (SRT, ASS, VTT) and serves them via an authenticated WebVTT proxy endpoint (`/api/jellyha/subtitles/...`).
+  - The browser player automatically extracts text-based subtitle streams (SRT, ASS, VTT) and serves them via an authenticated WebVTT proxy endpoint (`/api/embyha/subtitles/...`).
   - You can switch tracks anytime via the player's native Closed Captions (**CC**) menu.
   - Initial track auto-selection respects the card's `subtitle_mode` and `subtitle_language` preferences (prioritizing clean dialogue tracks over SDH/hearing impaired).
 
@@ -133,7 +133,7 @@ When the card triggers the script, it automatically passes the tapped media item
 
 | Variable | Type | Description | Example |
 |---|---|---|---|
-| `{{ item_id }}` | string | Jellyfin item GUID | `"d8f34a8e..."` |
+| `{{ item_id }}` | string | Emby item GUID | `"d8f34a8e..."` |
 | `{{ title }}` / `{{ name }}` | string | Media title or episode title | `"28 Years Later"` / `"Episode 1"` |
 | `{{ media_type }}` | string | Item classification | `"Movie"`, `"Series"`, `"Episode"`, `"Audio"` |
 | `{{ series_name }}` | string | Parent series name (episodes only) | `"Severance"` |
@@ -154,15 +154,15 @@ When the card triggers the script, it automatically passes the tapped media item
 | `{{ overview }}` / `{{ description }}` | string | Plot synopsis | `"An ex-hitman comes out of retirement..."` |
 | `{{ official_rating }}` | string | Age rating / certification | `"R"`, `"PG-13"`, `"TV-MA"` |
 | `{{ dynamic_range }}` | string | Dynamic range classification | `"SDR"`, `"HDR10"`, `"Dolby Vision"` |
-| `{{ video_range_type }}` | string | Raw Jellyfin classification | `"DOVIWithHDR10"`, `"HDR10"`, `"SDR"` |
+| `{{ video_range_type }}` | string | Raw Emby classification | `"DOVIWithHDR10"`, `"HDR10"`, `"SDR"` |
 | `{{ video_codec }}` | string | Video codec | `"hevc"`, `"av1"`, `"h264"` |
 | `{{ dv_profile }}` | number / null | Dolby Vision profile number | `7`, `8`, `5` |
 | `{{ is_played }}` | boolean | Watched status | `true`, `false` |
 | `{{ is_favorite }}` | boolean | Favorite status | `true`, `false` |
 | `{{ runtime_minutes }}` | number | Total runtime in minutes | `122` |
-| `{{ jellyfin_url }}` | string | Direct web URL to the item in Jellyfin | `"https://jf.domain/..."` |
+| `{{ emby_url }}` | string | Direct web URL to the item in Emby | `"https://jf.domain/..."` |
 | `{{ path }}` / `{{ filepath }}` | string / null | Absolute media file path on server disk (Issue #37) | `"/media/movies/Inception (2010)/Inception.mkv"` |
-| `{{ config_entry_id }}` | string | JellyHA instance GUID | `"01KM6..."` |
+| `{{ config_entry_id }}` | string | EmbyHA instance GUID | `"01KM6..."` |
 | `{{ action_type }}` | string | Interaction trigger | `"click"`, `"hold"`, `"double_tap"` |
 
 #### Ready-to-Use External Player Scripts:
@@ -175,18 +175,18 @@ When the card triggers the script, it automatically passes the tapped media item
 ### Custom Play Actions (`modal_play_actions`)
 
 **More Information Dialog & Play Target Picker**:
-  By default, the More Information modal provides 1-tap playback, however, when more than one action is defined, an Action Sheet target picker for configured Cast devices, Jellyfin clients, Browser playback, and scripts is displayed.
+  By default, the More Information modal provides 1-tap playback, however, when more than one action is defined, an Action Sheet target picker for configured Cast devices, Emby clients, Browser playback, and scripts is displayed.
 
 <div align="center">
-  <img src="./JellyHA-Modal-Play-Actions.png" width="48%" alt="Play Actions" />
+  <img src="./EmbyHA-Modal-Play-Actions.png" width="48%" alt="Play Actions" />
 </div>
 
 - **Custom Play Actions (`modal_play_actions`)**:
   When `enable_custom_play_actions: true` is enabled, you can define exactly which play options appear in the More Info dialog. By default when you first enable it, it sets up config from the Single, Double-tap and Hold actions.
 
 ```yaml
-type: custom:jellyha-library-card
-entity: sensor.jellyha_library
+type: custom:embyha-library-card
+entity: sensor.embyha_library
 enable_custom_play_actions: true
 modal_play_actions:
   - type: cast
@@ -194,8 +194,8 @@ modal_play_actions:
     device: media_player.office_tv
     icon: mdi:cast
   - type: client
-    name: Play on Jellyfin Client
-    device: media_player.jellyha_device_samsung_sm_s911b
+    name: Play on Emby Client
+    device: media_player.embyha_device_samsung_sm_s911b
     icon: mdi:television-play
     show_entity_name: false
   - type: browser
@@ -220,12 +220,12 @@ Target Options:
 
 ---
 
-## JellyHA Now Playing Card
+## EmbyHA Now Playing Card
 
 The Now Playing Card displays an interactive playback controller for an active user or client device.
 
 <div align="center">
-  <img src="./JellyHA-Now-Playing-Card_Updated.png" width="48%" alt="Play Actions" />
+  <img src="./EmbyHA-Now-Playing-Card_Updated.png" width="48%" alt="Play Actions" />
 </div>
 
 ### Basic YAML Configuration
@@ -233,29 +233,29 @@ The Now Playing Card displays an interactive playback controller for an active u
 #### User Media Player
 
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_user_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_user_admin
 title: Now Playing
 show_background: true
 ```
 
 #### Device Media Player
-_Note: You can specify JellyHA devices using JellyHA Integration Configuration_
+_Note: You can specify EmbyHA devices using EmbyHA Integration Configuration_
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_device_living_room_tv
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_device_living_room_tv
 title: Now Playing
 show_background: true
 ```
 
-> **Entity Support:** Accepts per-user media players (e.g. `media_player.jellyha_user_admin` or legacy `media_player.jellyha_admin`), per-device media players (e.g. `media_player.jellyha_device_living_room_tv` or legacy `media_player.jellyha_living_room_tv`), or legacy Now Playing sensors.
+> **Entity Support:** Accepts per-user media players (e.g. `media_player.embyha_user_admin` or legacy `media_player.embyha_admin`), per-device media players (e.g. `media_player.embyha_device_living_room_tv` or legacy `media_player.embyha_living_room_tv`), or legacy Now Playing sensors.
 
 ### Configuration Options
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `entity` | string | **Required** | The target media player entity (e.g. `media_player.jellyha_user_admin` or `media_player.jellyha_device_living_room_tv`) |
-| `title` | string | `Jellyfin` | Header title text |
+| `entity` | string | **Required** | The target media player entity (e.g. `media_player.embyha_user_admin` or `media_player.embyha_device_living_room_tv`) |
+| `title` | string | `Emby` | Header title text |
 | `playing_display_mode` | string | `'card'` | Active playback layout style: `'card'` (classic side-by-side poster + details) or `'full_art'` (cinematic hero artwork filling the card) |
 | `playing_artwork_source` | string | `'backdrop'` | Sourced image when `playing_display_mode: 'full_art'`: `'backdrop'` (fanart landscape backdrop) or `'poster'` (movie/show portrait poster) |
 | `playing_artwork_fit` | string | `'cover'` | Artwork scaling when `playing_display_mode: 'full_art'`: `'cover'` (scales & crops edge-to-edge) or `'contain'` (preserves uncropped aspect ratio with letterbox bars) |
@@ -263,7 +263,7 @@ show_background: true
 | `show_title` | boolean | `true` | Display media title text |
 | `show_subtitle` | boolean | `true` | Display subtitle (artist or series and season/episode info) |
 | `show_client` | boolean | `true` | Display client device name (e.g. "Wholphin", "Chrome") |
-| `show_device_name` | boolean | `false` | Display the device name (e.g. "LG Smart TV"). With `show_client` also on, both show as "LG Smart TV · Jellyfin Web" |
+| `show_device_name` | boolean | `false` | Display the device name (e.g. "LG Smart TV"). With `show_client` also on, both show as "LG Smart TV · Emby Web" |
 | `show_user` | boolean | `true` | Display viewer user name |
 | `show_time` | boolean | `false` | Display elapsed and remaining playback time |
 | `show_media_type_badge` | boolean | `true` | Display media type badge (`MOVIE`, `SERIES`, `EPISODE`) |
@@ -277,7 +277,7 @@ show_background: true
 | `power_entity` | string | `entity` | Optional entity controlling TV / display power (`media_player.*`, `switch.*`, `script.*`, `button.*`, `scene.*`). If omitted, defaults to the primary media player `entity`. |
 | `power_state_entity` | string | `undefined` | Optional secondary entity for reading power state (e.g. smart plug, ping binary sensor) when `power_entity` is a stateless IR script |
 | `show_power_button` | boolean | `true` | Display top-right circular glass power button (also accepts `show_power`) |
-| `stop_on_power_off` | boolean | `true` | Automatically send Stop command to Jellyfin media session when powering off TV |
+| `stop_on_power_off` | boolean | `true` | Automatically send Stop command to Emby media session when powering off TV |
 | `show_volume` | boolean | `false` | Display the translucent capsule volume slider row (automatically enabled if `volume_entity` is set) |
 | `volume_entity` | string | `entity` | Entity to route volume adjustments to (e.g. external AVR, soundbar `media_player.soundbar`) |
 | `show_volume_step_buttons` | boolean | `true` | Display discrete `−` and `+` step buttons inside the volume capsule |
@@ -289,9 +289,9 @@ show_background: true
 | `idle_display_mode` | string | `'backdrop'` | Idle display presentation: `'backdrop'` (full-bleed fanart screensaver) or `'card'` (poster + backdrop spotlight) |
 | `idle_media_type` | string | `'all'` | Media types to cycle during idle: `'all'` (Movies & TV Shows), `'movies'` (Movies only), `'tvshows'` (TV Shows only), or `'movies_episodes'` (Movies & Episodes) |
 | `show_roulette` | boolean | `true` | Display the top-right dice icon button next to the Power button when idle to open **Movie Roulette** |
-| `roulette_entity` | string | `undefined` | Optional JellyHA library sensor for the Roulette movie pool (auto-detected if omitted) |
+| `roulette_entity` | string | `undefined` | Optional EmbyHA library sensor for the Roulette movie pool (auto-detected if omitted) |
 | `default_cast_device` | string | `undefined` | Default Chromecast `media_player` target for the More Information modal |
-| `default_client_device` | string | `undefined` | Default JellyHA client `media_player` target for the More Information modal |
+| `default_client_device` | string | `undefined` | Default EmbyHA client `media_player` target for the More Information modal |
 | `subtitle_mode` | string | `'auto'` | Subtitle strategy when casting from the More Info modal (`'auto'`, `'none'`, `'forced_only'`, `'custom'`) |
 | `subtitle_language` | string | `''` | Comma-separated subtitle language priority when `subtitle_mode` is `'custom'` |
 | `enable_browser_player` | boolean | `true` | Enable "Play in Browser" in the More Information modal |
@@ -302,13 +302,13 @@ show_background: true
 
 ### Ambient Idle Showcase (Poster or Fanart)
 
-When nothing is actively playing, the Now Playing Card can automatically cycle through your Jellyfin library media covers and fanart backdrops, or spotlight your latest movie / episode additions. You can choose to display either the media poster or fanart when `idle_backdrop_cycle` is set to `true`.
+When nothing is actively playing, the Now Playing Card can automatically cycle through your Emby library media covers and fanart backdrops, or spotlight your latest movie / episode additions. You can choose to display either the media poster or fanart when `idle_backdrop_cycle` is set to `true`.
 
 The card directly respects all display settings (`show_title`, `show_year`, `show_runtime`, `show_ratings`, `show_genres`, `show_media_type_badge`, `badge_style`, `show_subtitle`, `show_description`) during idle mode. When spotlighting latest items, the badge dynamically displays `LATEST MOVIE` or `LATEST EPISODE`.
 
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 idle_backdrop_cycle: true         # Enable ambient slideshow when idle (default: false)
 idle_content_source: recent       # 'random', 'recent', 'latest_movie', 'latest_episode', or 'latest_both'
 idle_recent_limit: 10             # Number of recent items to cycle (default: 15)
@@ -324,8 +324,8 @@ During active playback, you can showcase media with cinematic full-bleed artwork
 You can choose whether full-art mode displays the landscape **Fanart Backdrop** (`playing_artwork_source: backdrop`) or the portrait **Poster** (`playing_artwork_source: poster`), and configure whether artwork scales to fill the card bounds (`playing_artwork_fit: cover`) or remains uncropped inside letterbox bars (`playing_artwork_fit: contain`).
 
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 playing_display_mode: full_art    # 'card' (default) or 'full_art'
 playing_artwork_source: backdrop  # 'backdrop' (fanart) or 'poster'
 playing_artwork_fit: cover        # 'cover' (fill & crop) or 'contain' (letterbox)
@@ -346,14 +346,14 @@ The Now Playing Card includes built-in playback gestures:
 
 Control audio levels directly within the card without relying on external mini-players:
 - **Translucent Pillow Capsule**: Frosted glass floating pill positioned neatly above the progress timeline bar.
-- **External AVR / Soundbar Routing**: Route volume adjustments directly to an external audio receiver or soundbar (`volume_entity: media_player.soundbar`) while streaming media from Jellyfin. If omitted, volume commands route directly to the primary media player `entity`.
+- **External AVR / Soundbar Routing**: Route volume adjustments directly to an external audio receiver or soundbar (`volume_entity: media_player.soundbar`) while streaming media from Emby. If omitted, volume commands route directly to the primary media player `entity`.
 - **Continuous Scrubber**: Dragging the slider dynamically updates volume with real-time percentage feedback.
 - **Mute Toggle**: Tapping the speaker icon toggles mute state with visual red indication when muted.
 - **Discrete Step Buttons**: Quick `−` and `+` buttons adjust volume in configurable percentage intervals (`volume_step: 5` for ±5%).
 
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_user_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_user_admin
 show_volume: true                     # Display volume row (default: false, auto-enabled if volume_entity is set)
 volume_entity: media_player.yamaha_avr # Optional external AVR, TV, or soundbar to route volume to
 show_volume_step_buttons: true        # Display discrete − and + buttons (default: true)
@@ -368,15 +368,15 @@ The Now Playing Card integrates direct hardware power management into the card h
 - **Supported Domains**: Works with `media_player.*`, `switch.*`, `script.*`, `button.*`, `scene.*`, and `input_boolean.*`.
 - **Automatic Fallback**: If `power_entity` is omitted, the card automatically falls back to controlling the primary media player `entity`.
 - **Deterministic Control**: When target is a `media_player`, directly issues `media_player.turn_off` and `media_player.turn_on` rather than toggling apps.
-- **Auto-Stop on Power Off**: Powering off the TV while content is playing automatically halts the Jellyfin session and saves playback progress (`stop_on_power_off: true`).
+- **Auto-Stop on Power Off**: Powering off the TV while content is playing automatically halts the Emby session and saves playback progress (`stop_on_power_off: true`).
 
 #### How `power_entity` and `power_state_entity` Work Together
 
 Many TVs, projectors, or displays are controlled via stateless methods (IR blasters, Broadlink remotes, Wake-on-LAN packets, or separate ON/OFF scripts) where the control entity cannot report whether the display is currently on or in standby.
 
-To solve this, JellyHA provides **Dual-Entity Pairing**:
+To solve this, EmbyHA provides **Dual-Entity Pairing**:
 - **`power_entity`**: The entity that executes the power command (e.g., `switch.living_room_tv`, `media_player.lg_tv`, `script.tv_toggle`).
-- **`power_state_entity`**: An optional secondary sensor that reports the true operational state of the display (e.g., `binary_sensor.tv_ping`, smart plug power meter, or UniFi device tracker). JellyHA automatically treats states `on`, `connected`, `playing`, `paused`, `idle`, `home`, and `active` as **ON**, and `off`, `disconnected`, `standby`, or `not_home` as **OFF**.
+- **`power_state_entity`**: An optional secondary sensor that reports the true operational state of the display (e.g., `binary_sensor.tv_ping`, smart plug power meter, or UniFi device tracker). EmbyHA automatically treats states `on`, `connected`, `playing`, `paused`, `idle`, `home`, and `active` as **ON**, and `off`, `disconnected`, `standby`, or `not_home` as **OFF**.
 To learn more about ICMP (ping) follow here: https://www.home-assistant.io/integrations/ping/
 
 ---
@@ -387,8 +387,8 @@ To learn more about ICMP (ping) follow here: https://www.home-assistant.io/integ
 If your TV provides a native Home Assistant integration (`media_player.lg_tv`, `media_player.android_tv`) or is plugged into a smart switch:
 
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_user_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_user_admin
 power_entity: media_player.lg_webos_tv
 stop_on_power_off: true
 ```
@@ -415,12 +415,12 @@ switch:
 
 Then in the Now Playing Card:
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_user_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_user_admin
 power_entity: switch.living_room_tv
 stop_on_power_off: true
 ```
-*Why this is best:* The Template Switch bundles your separate ON script, OFF script, and state tracking into a single standard switch that Home Assistant, voice assistants, and JellyHA handle natively.
+*Why this is best:* The Template Switch bundles your separate ON script, OFF script, and state tracking into a single standard switch that Home Assistant, voice assistants, and EmbyHA handle natively.
 
 ##### Pattern 3: Toggle Script + `power_state_entity` Pairing
 If you prefer not to create a template switch, you can create a single wrapper toggle script that branches on your state sensor:
@@ -443,8 +443,8 @@ tv_power_toggle:
 
 Then in the Now Playing Card:
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_user_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_user_admin
 power_entity: script.tv_power_toggle
 power_state_entity: binary_sensor.tv_network_state
 stop_on_power_off: true
@@ -459,7 +459,7 @@ When your TV doesn't have a native integration, use one of the following methods
 1. **Ping Binary Sensor (Fastest & Most Common)**:
    Add the native **Ping** integration in Home Assistant (**Settings** → **Devices & Services** → **Add Integration** → **Ping**) and enter your TV's static IP address. It creates `binary_sensor.tv_ping`. When the TV enters standby, network responses drop and the sensor switches to `off`.
 2. **UniFi Device Tracker (`device_tracker.tv`)**:
-   If your TV disconnects from Wi-Fi in deep standby, pass the UniFi `device_tracker.<tv>` entity directly into `power_state_entity`. JellyHA natively treats `home` as ON and `not_home` as OFF.
+   If your TV disconnects from Wi-Fi in deep standby, pass the UniFi `device_tracker.<tv>` entity directly into `power_state_entity`. EmbyHA natively treats `home` as ON and `not_home` as OFF.
 3. **UniFi Network Activity / Bandwidth Sensor**:
    If the TV stays associated with Wi-Fi but its network throughput drops to near-zero in standby (as shown in UniFi activity graphs), create a template binary sensor:
    ```yaml
@@ -491,8 +491,8 @@ If you prefer your poster artwork or episode screenshot thumbnails to remain com
 
 #### Example: Uncovered Artwork with Header Badge
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 title: Now Watching
 badge_style: header
 show_background: true
@@ -500,8 +500,8 @@ show_background: true
 
 #### Example: Inline Metadata Row Badge
 ```yaml
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 badge_style: inline
 show_background: true
 ```
@@ -509,19 +509,19 @@ show_background: true
 
 ---
 
-### Migrating from Legacy Now Playing Sensors (`sensor.jellyha_now_playing_*`)
+### Migrating from Legacy Now Playing Sensors (`sensor.embyha_now_playing_*`)
 
-Starting in **v1.3.0**, `sensor.jellyha_now_playing_<user>` is deprecated in favor of native media player entities (such as `media_player.jellyha_user_<user>` or per-device `media_player.jellyha_device_<device>`) and scheduled for removal in **v2.0.0**.
+Starting in **v1.3.0**, `sensor.embyha_now_playing_<user>` is deprecated in favor of native media player entities (such as `media_player.embyha_user_<user>` or per-device `media_player.embyha_device_<device>`) and scheduled for removal in **v2.0.0**.
 
-**You do NOT need to replace `custom:jellyha-now-playing-card` or switch to third-party cards.** The card natively supports all JellyHA `media_player` entities (`media_player.jellyha_user_*`, `media_player.jellyha_device_*`, and legacy `media_player.jellyha_*`) with 100% visual and functional parity.
+**You do NOT need to replace `custom:embyha-now-playing-card` or switch to third-party cards.** The card natively supports all EmbyHA `media_player` entities (`media_player.embyha_user_*`, `media_player.embyha_device_*`, and legacy `media_player.embyha_*`) with 100% visual and functional parity.
 
 #### Card Migration Example
 Simply update the `entity` field in your card YAML:
 
 ```diff
-type: custom:jellyha-now-playing-card
--entity: sensor.jellyha_now_playing_marko
-+entity: media_player.jellyha_user_marko
+type: custom:embyha-now-playing-card
+-entity: sensor.embyha_now_playing_marko
++entity: media_player.embyha_user_marko
 title: Now Playing
 show_background: true
 ```
@@ -531,12 +531,12 @@ If you have conditional cards or badges that show/hide based on playback state:
 ```yaml
 type: conditional
 conditions:
-  - entity: media_player.jellyha_marko
+  - entity: media_player.embyha_marko
     state: playing
 card:
-  type: custom:jellyha-now-playing-card
-  entity: media_player.jellyha_marko
+  type: custom:embyha-now-playing-card
+  entity: media_player.embyha_marko
 ```
-Because `media_player.jellyha_<user>` outputs the exact same state strings (`playing`, `paused`, `idle`), your existing conditional visibility rules require **no logic changes**.
+Because `media_player.embyha_<user>` outputs the exact same state strings (`playing`, `paused`, `idle`), your existing conditional visibility rules require **no logic changes**.
 
 For curated dashboard designs, see the **[Lovelace Dashboard Examples](../examples/dashboards/)**.

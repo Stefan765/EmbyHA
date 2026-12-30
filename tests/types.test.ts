@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCardConfig } from '../src/shared/types';
 
-describe('JellyHANowPlayingCardConfig types', () => {
+describe('EmbyHANowPlayingCardConfig types', () => {
     it('accepts power and volume configuration properties including stop_on_power_off', () => {
-        const config: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+        const config: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             power_entity: 'script.tv_power',
             power_state_entity: 'binary_sensor.tv_ping',
             show_power_button: true,
@@ -27,18 +27,18 @@ describe('JellyHANowPlayingCardConfig types', () => {
         expect(config.volume_step).toBe(5);
     });
 
-    it('supports play-client action and default_client_device on JellyHALibraryCardConfig', () => {
-        const libConfig: import('../src/shared/types').JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyfin_library',
+    it('supports play-client action and default_client_device on EmbyHALibraryCardConfig', () => {
+        const libConfig: import('../src/shared/types').EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.emby_library',
             click_action: 'play-client',
             hold_action: 'play-client',
             double_tap_action: 'play-client',
-            default_client_device: 'media_player.jellyha_device_living_room_tv',
+            default_client_device: 'media_player.embyha_device_living_room_tv',
             modal_play_actions: [
                 {
                     type: 'client',
-                    device: 'media_player.jellyha_device_living_room_tv',
+                    device: 'media_player.embyha_device_living_room_tv',
                     name: 'Play on Living Room TV',
                     icon: 'mdi:television-play',
                 },
@@ -46,14 +46,14 @@ describe('JellyHANowPlayingCardConfig types', () => {
         };
 
         expect(libConfig.click_action).toBe('play-client');
-        expect(libConfig.default_client_device).toBe('media_player.jellyha_device_living_room_tv');
+        expect(libConfig.default_client_device).toBe('media_player.embyha_device_living_room_tv');
         expect(libConfig.modal_play_actions?.[0].type).toBe('client');
     });
 
     it('defines playing_display_mode, playing_artwork_source, and playing_artwork_fit in now playing config', () => {
-        const config: JellyHANowPlayingCardConfig = {
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+        const config: EmbyHANowPlayingCardConfig = {
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             playing_display_mode: 'full_art',
             playing_artwork_source: 'poster',
             playing_artwork_fit: 'contain',

@@ -1,23 +1,23 @@
 # ==============================================================================
-# JellyHA Script Example: Play Random Unwatched Movie
+# EmbyHA Script Example: Play Random Unwatched Movie
 # ==============================================================================
 # Description:
-#   A reusable Home Assistant script that dynamically queries your Jellyfin library
-#   using the `jellyha.search` service, finds unwatched movies matching your criteria
+#   A reusable Home Assistant script that dynamically queries your Emby library
+#   using the `embyha.search` service, finds unwatched movies matching your criteria
 #   (year and minimum rating), picks a random match, and casts it directly to a
 #   Chromecast or media player.
 #
 # Usage:
 #   Call this script directly from dashboard buttons, voice commands (Assist/Alexa),
 #   or other automations:
-#     action: script.jellyha_play_random_movie
+#     action: script.embyha_play_random_movie
 #     data:
 #       min_rating: 7.5
 #       year: 2025
 #       target_player: media_player.office_tv
 # ==============================================================================
 
-alias: "JellyHA: Play Random Top Movie"
+alias: "EmbyHA: Play Random Top Movie"
 description: "Plays a random unwatched movie matching your criteria (e.g. minimum rating or release year)"
 mode: restart
 icon: mdi:movie-roll
@@ -49,7 +49,7 @@ fields:
 
 sequence:
   # 1. Search for unwatched candidates matching criteria
-  - action: jellyha.search
+  - action: embyha.search
     data:
       media_type: Movie
       is_played: false
@@ -71,13 +71,13 @@ sequence:
       # 4. Informational log in Home Assistant Logbook
       - action: logbook.log
         data:
-          name: "JellyHA Random Movie"
+          name: "EmbyHA Random Movie"
           message: "Selected random movie: {{ selected_movie['name'] }} ({{ selected_movie['year'] }}) - Rating: {{ selected_movie['rating'] }}/10"
           domain: media_player
           entity_id: "{{ chosen_player }}"
 
       # 5. Play on target Chromecast / media player
-      - action: jellyha.play_on_chromecast
+      - action: embyha.play_on_chromecast
         data:
           entity_id: "{{ chosen_player }}"
           item_id: "{{ selected_movie['id'] }}"
@@ -85,5 +85,5 @@ sequence:
       # 6. Notify if nothing was found
       - action: notify.persistent_notification
         data:
-          title: "JellyHA Movie Picker"
+          title: "EmbyHA Movie Picker"
           message: "No unwatched movies found matching the requested criteria (Year: {{ year | default('Any') }}, Rating >= {{ min_rating | default(7.0) }})."

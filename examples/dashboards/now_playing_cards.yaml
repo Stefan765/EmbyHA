@@ -1,17 +1,17 @@
 # ==============================================================================
-# JellyHA Dashboard Examples: Now Playing Card Configurations
+# EmbyHA Dashboard Examples: Now Playing Card Configurations
 # ==============================================================================
-# Below are curated examples for custom:jellyha-now-playing-card.
+# Below are curated examples for custom:embyha-now-playing-card.
 #
-# Note: Starting in v1.3.0, media_player.jellyha_<user> is the preferred entity.
-# Legacy sensor.jellyha_now_playing_<user> remains supported for backward compatibility.
+# Note: Starting in v1.3.0, media_player.embyha_<user> is the preferred entity.
+# Legacy sensor.embyha_now_playing_<user> remains supported for backward compatibility.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
 # 1. Full Fanart Backdrop (Rich Cinematic Display)
 # ------------------------------------------------------------------------------
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin # Replace with your user media player
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin # Replace with your user media player
 title: "Now Watching"
 show_background: true
 show_title: true
@@ -28,8 +28,8 @@ show_year: true
 # ------------------------------------------------------------------------------
 # 2. Compact Minimal Card (Sidebar or Mobile Dashboard)
 # ------------------------------------------------------------------------------
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 show_background: false
 show_title: true
 show_subtitle: true
@@ -43,16 +43,16 @@ show_ratings: false
 # ------------------------------------------------------------------------------
 # 3. Multi-Instance Setup Example
 # ------------------------------------------------------------------------------
-# When running multiple JellyHA servers (e.g. Movies instance and Music instance),
+# When running multiple EmbyHA servers (e.g. Movies instance and Music instance),
 # target each card explicitly to the instance's user media player:
 type: vertical-stack
 cards:
-  - type: custom:jellyha-now-playing-card
-    entity: media_player.jellyha_movies_admin
+  - type: custom:embyha-now-playing-card
+    entity: media_player.embyha_movies_admin
     title: "Movies Server"
     show_background: true
-  - type: custom:jellyha-now-playing-card
-    entity: media_player.jellyha_music_admin
+  - type: custom:embyha-now-playing-card
+    entity: media_player.embyha_music_admin
     title: "Music Server"
     show_background: false
 
@@ -60,10 +60,10 @@ cards:
 # 4. Dedicated Client/Device Media Player (Room-Based Dashboard)
 # ------------------------------------------------------------------------------
 # Targets a physical device player (e.g. Smart TV, Fire TV, Shield TV) created
-# via Settings → Devices & Services → JellyHA → Configure → Client/Device Media Players.
+# via Settings → Devices & Services → EmbyHA → Configure → Client/Device Media Players.
 # Shows playback occurring in the Living Room regardless of which user is watching.
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_living_room_tv
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_living_room_tv
 title: "Living Room TV"
 show_background: true
 show_title: true
@@ -77,8 +77,8 @@ show_time: true
 # ------------------------------------------------------------------------------
 # Moves the media type badge (S01E02 for TV, MOVIE for films, AUDIO for music)
 # into the header right-aligned next to the title, keeping poster art 100% uncovered.
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 title: "Now Watching"
 show_background: true
 badge_style: header
@@ -93,8 +93,8 @@ show_year: true
 # ------------------------------------------------------------------------------
 # Prepend "S01E02 • " directly before the episode name in plain text, omitting
 # pill badges entirely for a minimalist, uncluttered native player look.
-type: custom:jellyha-now-playing-card
-entity: media_player.jellyha_admin
+type: custom:embyha-now-playing-card
+entity: media_player.embyha_admin
 badge_style: inline
 show_background: false
 show_time: true

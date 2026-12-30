@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { findActiveMediaItemPlayer, stopMediaPlayback } from '../src/shared/power-volume-helpers';
-import { MediaItem, HomeAssistant, JellyHALibraryCardConfig } from '../src/shared/types';
+import { MediaItem, HomeAssistant, EmbyHALibraryCardConfig } from '../src/shared/types';
 
 describe('Library Card Multi-Device Now Playing Detection', () => {
     const movieItem: MediaItem = {
@@ -55,9 +55,9 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_cast_device: 'media_player.chromecast_living_room',
         };
 
@@ -71,8 +71,8 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
     it('matches item playing on default_client_device', () => {
         const mockHass = {
             states: {
-                'media_player.jellyha_device_bedroom_tv': {
-                    entity_id: 'media_player.jellyha_device_bedroom_tv',
+                'media_player.embyha_device_bedroom_tv': {
+                    entity_id: 'media_player.embyha_device_bedroom_tv',
                     state: 'playing',
                     attributes: {
                         media_title: 'Bad Optics',
@@ -83,23 +83,23 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
-            default_client_device: 'media_player.jellyha_device_bedroom_tv',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
+            default_client_device: 'media_player.embyha_device_bedroom_tv',
         };
 
         const result = findActiveMediaItemPlayer(episodeItem, mockHass, config);
         expect(result).not.toBeNull();
-        expect(result?.entityId).toBe('media_player.jellyha_device_bedroom_tv');
+        expect(result?.entityId).toBe('media_player.embyha_device_bedroom_tv');
         expect(result?.state).toBe('playing');
     });
 
     it('matches series item when playing episode under series title', () => {
         const mockHass = {
             states: {
-                'media_player.jellyha_device_moonfin': {
-                    entity_id: 'media_player.jellyha_device_moonfin',
+                'media_player.embyha_device_moonfin': {
+                    entity_id: 'media_player.embyha_device_moonfin',
                     state: 'paused',
                     attributes: {
                         media_title: 'Bad Optics',
@@ -110,15 +110,15 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
-            default_client_device: 'media_player.jellyha_device_moonfin',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
+            default_client_device: 'media_player.embyha_device_moonfin',
         };
 
         const result = findActiveMediaItemPlayer(seriesItem, mockHass, config);
         expect(result).not.toBeNull();
-        expect(result?.entityId).toBe('media_player.jellyha_device_moonfin');
+        expect(result?.entityId).toBe('media_player.embyha_device_moonfin');
         expect(result?.state).toBe('paused');
     });
 
@@ -133,8 +133,8 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
                         friendly_name: 'Living Room TV',
                     },
                 },
-                'media_player.jellyha_device_bedroom_tv': {
-                    entity_id: 'media_player.jellyha_device_bedroom_tv',
+                'media_player.embyha_device_bedroom_tv': {
+                    entity_id: 'media_player.embyha_device_bedroom_tv',
                     state: 'playing',
                     attributes: {
                         media_title: 'Bad Optics',
@@ -145,11 +145,11 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_cast_device: 'media_player.chromecast_living_room',
-            default_client_device: 'media_player.jellyha_device_bedroom_tv',
+            default_client_device: 'media_player.embyha_device_bedroom_tv',
         };
 
         // Poster 1 (Movie: Inception) matches Chromecast
@@ -157,17 +157,17 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
         expect(movieResult).not.toBeNull();
         expect(movieResult?.entityId).toBe('media_player.chromecast_living_room');
 
-        // Poster 2 (Episode: Lanterns) matches Jellyfin client
+        // Poster 2 (Episode: Lanterns) matches Emby client
         const episodeResult = findActiveMediaItemPlayer(episodeItem, mockHass, config);
         expect(episodeResult).not.toBeNull();
-        expect(episodeResult?.entityId).toBe('media_player.jellyha_device_bedroom_tv');
+        expect(episodeResult?.entityId).toBe('media_player.embyha_device_bedroom_tv');
     });
 
-    it('discovers active jellyha media players if no explicit devices matched', () => {
+    it('discovers active embyha media players if no explicit devices matched', () => {
         const mockHass = {
             states: {
-                'media_player.jellyha_device_wholphin': {
-                    entity_id: 'media_player.jellyha_device_wholphin',
+                'media_player.embyha_device_wholphin': {
+                    entity_id: 'media_player.embyha_device_wholphin',
                     state: 'playing',
                     attributes: {
                         media_title: 'Inception',
@@ -177,14 +177,14 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
         };
 
         const result = findActiveMediaItemPlayer(movieItem, mockHass, config);
         expect(result).not.toBeNull();
-        expect(result?.entityId).toBe('media_player.jellyha_device_wholphin');
+        expect(result?.entityId).toBe('media_player.embyha_device_wholphin');
     });
 
     it('prefers active playing state over paused when multiple candidates match', () => {
@@ -207,9 +207,9 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_cast_device: 'media_player.cast_device',
             default_client_device: 'media_player.client_device',
         };
@@ -232,9 +232,9 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_cast_device: 'media_player.cast_device',
         };
 
@@ -244,8 +244,8 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
     it('matches only the playing episode and does not match other episodes of the same series', () => {
         const mockHass = {
             states: {
-                'media_player.jellyha_device_moonfin': {
-                    entity_id: 'media_player.jellyha_device_moonfin',
+                'media_player.embyha_device_moonfin': {
+                    entity_id: 'media_player.embyha_device_moonfin',
                     state: 'playing',
                     attributes: {
                         media_title: 'Bad Optics',
@@ -259,16 +259,16 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
-            default_client_device: 'media_player.jellyha_device_moonfin',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
+            default_client_device: 'media_player.embyha_device_moonfin',
         };
 
         // Playing episode (Bad Optics) matches
         const result1 = findActiveMediaItemPlayer(episodeItem, mockHass, config);
         expect(result1).not.toBeNull();
-        expect(result1?.entityId).toBe('media_player.jellyha_device_moonfin');
+        expect(result1?.entityId).toBe('media_player.embyha_device_moonfin');
         expect(result1?.state).toBe('playing');
 
         // Other episode of same series (The Jordan Boys' Legacy) must NOT match
@@ -279,8 +279,8 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
     it('does not match another episode of the same series even without item_id on player', () => {
         const mockHass = {
             states: {
-                'media_player.jellyha_device_moonfin': {
-                    entity_id: 'media_player.jellyha_device_moonfin',
+                'media_player.embyha_device_moonfin': {
+                    entity_id: 'media_player.embyha_device_moonfin',
                     state: 'playing',
                     attributes: {
                         media_title: 'Bad Optics',
@@ -291,10 +291,10 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
-            default_client_device: 'media_player.jellyha_device_moonfin',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
+            default_client_device: 'media_player.embyha_device_moonfin',
         };
 
         // Only Bad Optics matches by title
@@ -328,9 +328,9 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
             },
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_client_device: 'media_player.tv',
         };
 
@@ -340,12 +340,12 @@ describe('Library Card Multi-Device Now Playing Detection', () => {
 });
 
 describe('stopMediaPlayback service selection', () => {
-    it('calls media_player.media_stop for jellyha device client', async () => {
+    it('calls media_player.media_stop for embyha device client', async () => {
         const mockCallService = vi.fn().mockResolvedValue(undefined);
         const mockHass = {
             states: {
-                'media_player.jellyha_device_samsung_sm_s911b': {
-                    entity_id: 'media_player.jellyha_device_samsung_sm_s911b',
+                'media_player.embyha_device_samsung_sm_s911b': {
+                    entity_id: 'media_player.embyha_device_samsung_sm_s911b',
                     state: 'playing',
                     attributes: {
                         supported_features: 4096, // STOP only, no TURN_OFF
@@ -355,10 +355,10 @@ describe('stopMediaPlayback service selection', () => {
             callService: mockCallService,
         } as unknown as HomeAssistant;
 
-        await stopMediaPlayback(mockHass, 'media_player.jellyha_device_samsung_sm_s911b');
+        await stopMediaPlayback(mockHass, 'media_player.embyha_device_samsung_sm_s911b');
 
         expect(mockCallService).toHaveBeenCalledWith('media_player', 'media_stop', {
-            entity_id: 'media_player.jellyha_device_samsung_sm_s911b',
+            entity_id: 'media_player.embyha_device_samsung_sm_s911b',
         });
     });
 
@@ -377,9 +377,9 @@ describe('stopMediaPlayback service selection', () => {
             callService: mockCallService,
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_client_device: 'media_player.moonfin_app',
         };
 
@@ -405,9 +405,9 @@ describe('stopMediaPlayback service selection', () => {
             callService: mockCallService,
         } as unknown as HomeAssistant;
 
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             default_cast_device: 'media_player.chromecast',
         };
 
@@ -507,11 +507,11 @@ describe('Poster playback control hold-to-stop calculations', () => {
     });
 
     it('ensures now playing poster overlay does not render pillow status pill', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             show_now_playing: true,
             default_cast_device: 'media_player.chromecast_living_room',
         };
@@ -575,17 +575,17 @@ describe('Immediate item deletion and local cache eviction', () => {
 
 describe('Poster-matched hover title accent color', () => {
     it('applies extracted poster color as --jf-primary on hover and clears on mouseleave', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.item = {
             id: 'hover-movie-1',
             name: 'How to Train Your Dragon',
             type: 'Movie',
-            poster_url: '/api/jellyha/image/entry1/hover-movie-1/Primary',
+            poster_url: '/api/embyha/image/entry1/hover-movie-1/Primary',
         };
         mediaElem.config = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
         };
         mediaElem.hass = { states: {} } as unknown as HomeAssistant;
 

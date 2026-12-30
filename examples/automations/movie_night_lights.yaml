@@ -1,17 +1,17 @@
 # ==============================================================================
-# JellyHA Automation Example: Simple Movie Time Lights
+# EmbyHA Automation Example: Simple Movie Time Lights
 # ==============================================================================
 # Description:
 #   A simple automation that automatically turns off room lights when playback starts.
 # ==============================================================================
 
-alias: "JellyHA: Movie Time - Lights Off"
+alias: "EmbyHA: Movie Time - Lights Off"
 description: "Turn off room lights when media starts playing"
 mode: single
 
 trigger:
   - trigger: state
-    entity_id: media_player.jellyha_admin # Preferred in v1.3.0+ (or legacy sensor.jellyha_now_playing_admin)
+    entity_id: media_player.embyha_admin # Preferred in v1.3.0+ (or legacy sensor.embyha_now_playing_admin)
     to: "playing"
 
 conditions: []

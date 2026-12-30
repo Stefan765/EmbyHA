@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHANowPlayingCard } from '../src/cards/jellyha-now-playing-card';
-import { HomeAssistant, JellyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCard } from '../src/cards/embyha-now-playing-card';
+import { HomeAssistant, EmbyHANowPlayingCardConfig } from '../src/shared/types';
 
 describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     const createMockHass = (state: string, attributes: Record<string, any>): HomeAssistant => {
         return {
             states: {
-                'media_player.jellyfin': {
-                    entity_id: 'media_player.jellyfin',
+                'media_player.emby': {
+                    entity_id: 'media_player.emby',
                     state,
                     attributes: {
-                        friendly_name: 'Jellyfin Web',
+                        friendly_name: 'Emby Web',
                         ...attributes,
                     },
                 },
@@ -22,17 +22,17 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     };
 
     it('renders movie badge, runtime, and rating inline when badge_style is inline', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             badge_style: 'inline',
             show_media_type_badge: true,
             show_year: true,
             show_runtime: true,
             show_ratings: true,
             show_genres: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Inception',
@@ -70,17 +70,17 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('renders episode badge S02E08 inline when badge_style is inline', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             badge_style: 'inline',
             show_media_type_badge: true,
             show_year: true,
             show_runtime: true,
             show_ratings: true,
             show_genres: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Better Call Saul',
@@ -107,17 +107,17 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('keeps runtime and rating on the poster when badge_style is poster', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             badge_style: 'poster',
             show_media_type_badge: true,
             show_year: true,
             show_runtime: true,
             show_ratings: true,
             show_genres: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Inception',
@@ -144,13 +144,13 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('presents episode title as title and series name as subtitle in idle card mode matching active playback', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             idle_backdrop_cycle: true,
             idle_display_mode: 'card',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const idleEpisode = {
             id: 'ep_1',
@@ -179,14 +179,14 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('presents episode title as title and series name as subtitle in idle backdrop (fanart) mode matching active playback', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             idle_backdrop_cycle: true,
             idle_display_mode: 'backdrop',
             idle_content_source: 'latest_episode',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const idleEpisode = {
             id: 'ep_1',
@@ -218,14 +218,14 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('shows SxxExx badge instead of generic EPISODE when episode is not latest', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             idle_backdrop_cycle: true,
             idle_display_mode: 'backdrop',
             idle_content_source: 'random',
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const idleEpisode = {
             id: 'ep_1',
@@ -251,7 +251,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('centralized _renderMetaRow returns nothing when all metadata options are empty', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         const res = (card as any)._renderMetaRow({});
         expect(res).toBeDefined();
         // Lit 'nothing' symbol
@@ -259,7 +259,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('centralized _renderMetaRow renders unified metadata pills, text, and dots', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         const res = (card as any)._renderMetaRow({
             year: 2026,
             runtime: '1h 32m',
@@ -281,8 +281,8 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('ensures screensaver metadata and description (both poster and fanart) font size is 12px', async () => {
-        const { JellyHANowPlayingCard } = await import('../src/cards/jellyha-now-playing-card');
-        const styles = (JellyHANowPlayingCard as any).styles;
+        const { EmbyHANowPlayingCard } = await import('../src/cards/embyha-now-playing-card');
+        const styles = (EmbyHANowPlayingCard as any).styles;
         const cssText = Array.isArray(styles) ? styles.map((s: any) => s.cssText).join(' ') : (styles?.cssText || '');
 
         // Screensaver descriptions: both poster (.idle-card-desc) and fanart (.idle-overview) must be 12px
@@ -294,17 +294,17 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('places runtime and rating on the poster in poster screensaver when badge_style is poster', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             badge_style: 'poster',
             show_media_type_badge: true,
             show_year: true,
             show_runtime: true,
             show_ratings: true,
             show_genres: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const idleMovie = {
             id: 'mov_1',
@@ -333,17 +333,17 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('places media badge, runtime, and rating inline in poster screensaver when badge_style is inline', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyfin',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.emby',
             badge_style: 'inline',
             show_media_type_badge: true,
             show_year: true,
             show_runtime: true,
             show_ratings: true,
             show_genres: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const idleMovie = {
             id: 'mov_1',
@@ -371,7 +371,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
     });
 
     it('ensures rating number span is lifted by 1px with translateY(-0.5px)', async () => {
-        const { sharedMetaRowStyles } = await import('../src/styles/jellyha-shared-styles');
+        const { sharedMetaRowStyles } = await import('../src/styles/embyha-shared-styles');
         const cssText = sharedMetaRowStyles.cssText;
 
         expect(cssText).toContain('.rating-pill span');
@@ -380,10 +380,10 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
 
     describe('Progressive Overflow Hiding (Controls Collision Prevention)', () => {
         const setupCardWithState = (overflowState: number) => {
-            const card = new JellyHANowPlayingCard();
+            const card = new EmbyHANowPlayingCard();
             card.setConfig({
-                type: 'custom:jellyha-now-playing-card',
-                entity: 'media_player.jellyfin',
+                type: 'custom:embyha-now-playing-card',
+                entity: 'media_player.emby',
                 badge_style: 'inline',
                 show_media_type_badge: true,
                 show_year: true,
@@ -393,7 +393,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
                 show_client: true,
                 show_user: true,
                 show_subtitle: true,
-            } as JellyHANowPlayingCardConfig);
+            } as EmbyHANowPlayingCardConfig);
 
             card.hass = createMockHass('playing', {
                 media_title: 'Coyote vs. Acme',
@@ -479,7 +479,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
         });
 
         it('ensures CSS styles have overflow: hidden on .info-container and .info-top, and power button & progress timestamps are top-most', () => {
-            const cssText = (JellyHANowPlayingCard as any).styles.cssText;
+            const cssText = (EmbyHANowPlayingCard as any).styles.cssText;
             expect(cssText).toMatch(/\.info-container\s*\{[^}]*overflow:\s*hidden/);
             expect(cssText).toMatch(/\.info-top[^{]*\{[^}]*overflow:\s*hidden/);
             expect(cssText).toMatch(/\.title-row\s*\{[^}]*z-index:\s*10/);
@@ -515,10 +515,10 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
         };
 
         it('keeps _overflowState at 0 (showing user_name, client, and device_name) for TV episodes with year and genres in a standard 3-row card when badge_style is poster', () => {
-            const card = new JellyHANowPlayingCard();
+            const card = new EmbyHANowPlayingCard();
             card.setConfig({
-                type: 'custom:jellyha-now-playing-card',
-                entity: 'media_player.jellyfin',
+                type: 'custom:embyha-now-playing-card',
+                entity: 'media_player.emby',
                 badge_style: 'poster',
                 show_media_type_badge: true,
                 show_year: true,
@@ -527,7 +527,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
                 show_user: true,
                 show_device_name: true,
                 show_subtitle: true,
-            } as JellyHANowPlayingCardConfig);
+            } as EmbyHANowPlayingCardConfig);
 
             card.hass = createMockHass('playing', {
                 item_id: 'ep_101',
@@ -540,7 +540,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
                 year: 2026,
                 genres: ['Action', 'Adventure', 'Crime'],
                 user_name: 'Alice',
-                client: 'Jellyfin Mobile (iOS)',
+                client: 'Emby Mobile (iOS)',
                 device_name: 'iPhone',
                 entity_picture: '/api/lanterns.jpg',
             });
@@ -571,7 +571,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
             const rendered = JSON.stringify((card as any).render());
             expect(rendered).toContain('client-line');
             expect(rendered).toContain('Alice');
-            expect(rendered).toContain('iPhone · Jellyfin Mobile (iOS)');
+            expect(rendered).toContain('iPhone · Emby Mobile (iOS)');
         });
 
         it('does not collapse _overflowState to 4 when bottom controls sit near the bottom edge of a compact card', () => {
@@ -602,18 +602,18 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
         });
 
         it('updates cached backdrop URL when authSig changes for the same item_id after HA restart', () => {
-            const card = new JellyHANowPlayingCard();
+            const card = new EmbyHANowPlayingCard();
             card.setConfig({
-                type: 'custom:jellyha-now-playing-card',
-                entity: 'media_player.jellyfin',
+                type: 'custom:embyha-now-playing-card',
+                entity: 'media_player.emby',
                 show_background: true,
-            } as JellyHANowPlayingCardConfig);
+            } as EmbyHANowPlayingCardConfig);
 
             card.hass = createMockHass('playing', {
                 item_id: 'mov_123',
                 media_title: 'Inception',
-                backdrop_url: '/api/jellyha/image/entry1/mov_123/Backdrop?tag=abc&authSig=old_sig',
-                image_url: '/api/jellyha/image/entry1/mov_123/Primary?tag=def&authSig=old_sig',
+                backdrop_url: '/api/embyha/image/entry1/mov_123/Backdrop?tag=abc&authSig=old_sig',
+                image_url: '/api/embyha/image/entry1/mov_123/Primary?tag=def&authSig=old_sig',
             });
             (card as any).render();
             expect((card as any)._cachedBackdropUrl).toContain('authSig=old_sig');
@@ -622,18 +622,18 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
             card.hass = createMockHass('playing', {
                 item_id: 'mov_123',
                 media_title: 'Inception',
-                backdrop_url: '/api/jellyha/image/entry1/mov_123/Backdrop?tag=abc&authSig=new_sig',
-                image_url: '/api/jellyha/image/entry1/mov_123/Primary?tag=def&authSig=new_sig',
+                backdrop_url: '/api/embyha/image/entry1/mov_123/Backdrop?tag=abc&authSig=new_sig',
+                image_url: '/api/embyha/image/entry1/mov_123/Primary?tag=def&authSig=new_sig',
             });
             (card as any).render();
             expect((card as any)._cachedBackdropUrl).toContain('authSig=new_sig');
         });
 
         it('does not hide client-line in auto-height (Masonry/stack) layouts when info-middle fits without overflow', () => {
-            const card = new JellyHANowPlayingCard();
+            const card = new EmbyHANowPlayingCard();
             card.setConfig({
-                type: 'custom:jellyha-now-playing-card',
-                entity: 'media_player.jellyfin',
+                type: 'custom:embyha-now-playing-card',
+                entity: 'media_player.emby',
                 badge_style: 'poster',
                 show_year: true,
                 show_genres: true,
@@ -641,7 +641,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
                 show_user: true,
                 show_device_name: true,
                 show_subtitle: true,
-            } as JellyHANowPlayingCardConfig);
+            } as EmbyHANowPlayingCardConfig);
 
             card.hass = createMockHass('playing', {
                 item_id: 'ep_102',
@@ -654,7 +654,7 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
                 year: 2022,
                 genres: ['Drama', 'Sci-Fi'],
                 user_name: 'Mark',
-                client: 'Jellyfin Web',
+                client: 'Emby Web',
                 device_name: 'Chrome',
             });
 
@@ -686,8 +686,8 @@ describe('Now Playing Card - Inline Badge Style & Metadata Layout', () => {
         });
 
         it('does not unconditionally hide client-line or meta-line via max-width: 320px container query', async () => {
-            const { JellyHANowPlayingCard } = await import('../src/cards/jellyha-now-playing-card');
-            const styles = (JellyHANowPlayingCard as any).styles;
+            const { EmbyHANowPlayingCard } = await import('../src/cards/embyha-now-playing-card');
+            const styles = (EmbyHANowPlayingCard as any).styles;
             const cssText = Array.isArray(styles) ? styles.map((s: any) => s.cssText).join(' ') : (styles?.cssText || '');
 
             expect(cssText).not.toMatch(/@container\s+now-playing\s*\(max-width:\s*320px\)\s*\{[^}]*\.client-line\s*\{[^}]*display:\s*none/);

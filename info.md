@@ -1,37 +1,9 @@
-# JellyHA — Jellyfin for Home Assistant
+# EmbyHA
 
-**v1.7.8** · [Full Changelog](https://github.com/zupancicmarko/JellyHA/blob/main/CHANGELOG.md) · [Documentation](https://github.com/zupancicmarko/JellyHA/tree/main/docs)
+Unofficial Emby-only port of JellyHA 1.9.0. Includes the original library and
+now-playing card designs, media browser, sensors, media players, services,
+translations and blueprints, adapted to Emby API and media IDs.
 
-![JellyHA Library Card](https://github.com/zupancicmarko/JellyHA/raw/main/docs/JellyHA-Library-Grid.png)
-
-JellyHA integrates your Jellyfin media server directly into Home Assistant with a full-featured Lovelace card, rich media player entities, and powerful automation sensors.
-
----
-
-### 🆕 What's new in v1.7.8
-
-- 📡 **Live TV Casting to Chromecast** ([#79](https://github.com/zupancicmarko/JellyHA/issues/79)) — Live TV channels from the HA Media Browser (`📡 Live TV`), `jellyha.play_on_chromecast`, and the built-in browser player now properly open Jellyfin live streams and proxy playable HLS streams (`application/x-mpegURL`) with automatic tuner cleanup on stop.
-
----
-
-### ✨ Features
-
-- 🎬 **Library Card** — Browse movies & shows in Carousel, Grid, or List view with Next Up support
-- ⏯️ **Full Playback Control** — Play, pause, stop, seek, shuffle, repeat, volume via `media_player` entities
-- 📡 **Chromecast** — Cast with subtitle burn-in and language selection
-- 🔍 **Search Service** — Filter by genre, studio, person, and more
-- 📊 **Rich Sensors** — Library stats, storage, transcoding streams, connected clients, latest media
-- 🤖 **Automation-Ready** — Device triggers, segment events, chapter events, HDR detection
-- 🌐 **Multi-Instance** — Multiple Jellyfin servers in one HA instance
-- 🃏 **Community Card Compatible** — Works with Mini Media Player, Mushroom, Universal Media Player
-
----
-
-### 📦 Installation
-
-1. Install via HACS.
-2. **Restart Home Assistant**.
-3. Go to **Settings → Devices & Services → Add Integration → JellyHA**.
-*(Dashboard cards are registered automatically—no manual Lovelace resource entry required!)*
-
-[📖 Full documentation](https://github.com/zupancicmarko/JellyHA/tree/main/docs) · [💬 Community](https://github.com/zupancicmarko/JellyHA/discussions) · [🐛 Issues](https://github.com/zupancicmarko/JellyHA/issues)
+**Test version:** first live Emby/Home Assistant test succeeded; full feature coverage remains unverified.
+Storage capacity sensors currently report unknown. See README for installation,
+compatibility and original author/license attribution.

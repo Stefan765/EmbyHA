@@ -1,4 +1,4 @@
-"""Unit tests for JellyHA device media player naming, icon resolution, and session matching."""
+"""Unit tests for EmbyHA device media player naming, icon resolution, and session matching."""
 import os
 import sys
 import unittest
@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.const import CONF_DEVICE_NAMES, CONF_DEVICE_PLAYERS
-from custom_components.jellyha.media_player import (
-    JellyHADeviceMediaPlayer,
+from custom_components.embyha.const import CONF_DEVICE_NAMES, CONF_DEVICE_PLAYERS
+from custom_components.embyha.media_player import (
+    EmbyHADeviceMediaPlayer,
     async_setup_entry as media_player_async_setup_entry,
 )
-from custom_components.jellyha.config_flow import JellyHAConfigFlow
+from custom_components.embyha.config_flow import EmbyHAConfigFlow
 
 
 class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
@@ -25,89 +25,89 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
 
     def test_device_name_formatting(self):
         """Verify device entity names preserve client/app info and avoid double Device prefixes."""
-        player_moonfin = JellyHADeviceMediaPlayer(
+        player_moonfin = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_1",
             "samsung SM-S911B (Moonfin for Android)",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertEqual(
             player_moonfin._attr_name,
             "Device samsung SM-S911B (Moonfin for Android)",
         )
 
-        player_android = JellyHADeviceMediaPlayer(
+        player_android = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_2",
             "samsung SM-S911B (Android)",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertEqual(
             player_android._attr_name,
             "Device samsung SM-S911B (Android)",
         )
 
-        player_prefixed = JellyHADeviceMediaPlayer(
+        player_prefixed = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_3",
-            "Device LG Smart TV (Jellyfin Web)",
-            "JellyHA",
+            "Device LG Smart TV (Emby Web)",
+            "EmbyHA",
         )
         self.assertEqual(
             player_prefixed._attr_name,
-            "Device LG Smart TV (Jellyfin Web)",
+            "Device LG Smart TV (Emby Web)",
         )
 
     def test_device_icon_detection(self):
         """Verify phone, tablet, and TV icon detection for various devices."""
         # Samsung SM-S911B model code should resolve to phone icon
-        player_phone = JellyHADeviceMediaPlayer(
+        player_phone = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_1",
             "samsung SM-S911B (Android)",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertEqual(player_phone._attr_icon, "mdi:cellphone-play")
 
         # Tablet
-        player_tab = JellyHADeviceMediaPlayer(
+        player_tab = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_2",
             "Galaxy Tab S8 (Android)",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertEqual(player_tab._attr_icon, "mdi:tablet-play")
 
         # TV
-        player_tv = JellyHADeviceMediaPlayer(
+        player_tv = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_3",
-            "LG Smart TV (Jellyfin Web)",
-            "JellyHA",
+            "LG Smart TV (Emby Web)",
+            "EmbyHA",
         )
         self.assertEqual(player_tv._attr_icon, "mdi:television-play")
 
     def test_device_session_matching_distinguishes_clients_on_same_device(self):
         """Verify sessions on the same physical hardware match the correct client entity."""
-        moonfin_player = JellyHADeviceMediaPlayer(
+        moonfin_player = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_db_id_1",
             "samsung SM-S911B (Moonfin for Android)",
-            "JellyHA",
+            "EmbyHA",
         )
-        android_player = JellyHADeviceMediaPlayer(
+        android_player = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_db_id_2",
             "samsung SM-S911B (Android)",
-            "JellyHA",
+            "EmbyHA",
         )
 
         moonfin_session = {
@@ -122,11 +122,11 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
             "DeviceName": "samsung SM-S911B",
             "Client": "Android",
         }
-        jellyfin_android_session = {
+        emby_android_session = {
             "Id": "sess_3",
             "DeviceId": "client_hardware_uuid",
             "DeviceName": "samsung SM-S911B",
-            "Client": "Jellyfin Android",
+            "Client": "Emby Android",
         }
 
         # Moonfin session matches Moonfin player, NOT Android player
@@ -137,42 +137,42 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(android_player._is_matching_device_session(android_session))
         self.assertFalse(moonfin_player._is_matching_device_session(android_session))
 
-        # Jellyfin Android session matches Android player due to prefix normalization
-        self.assertTrue(android_player._is_matching_device_session(jellyfin_android_session))
-        self.assertFalse(moonfin_player._is_matching_device_session(jellyfin_android_session))
+        # Emby Android session matches Android player due to prefix normalization
+        self.assertTrue(android_player._is_matching_device_session(emby_android_session))
+        self.assertFalse(moonfin_player._is_matching_device_session(emby_android_session))
 
-        # "Jellyfin for Android TV" session matches "SHIELD (Android TV)" player
-        shield_player = JellyHADeviceMediaPlayer(
+        # "Emby for Android TV" session matches "SHIELD (Android TV)" player
+        shield_player = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_db_id_shield",
             "SHIELD (Android TV)",
-            "JellyHA",
+            "EmbyHA",
         )
         shield_playback_session = {
             "Id": "sess_4",
             "DeviceId": "different_playback_device_id",
             "DeviceName": "SHIELD",
-            "Client": "Jellyfin for Android TV",
+            "Client": "Emby for Android TV",
         }
         self.assertTrue(shield_player._is_matching_device_session(shield_playback_session))
 
     def test_device_session_matching_edge_cases(self):
-        """Verify balanced parentheses, hyphen/whitespace normalization, and non-Jellyfin 'for ' preservation."""
+        """Verify balanced parentheses, hyphen/whitespace normalization, and non-Emby 'for ' preservation."""
         # 1. Parentheses inside device name itself: "Living Room (Main) (Android TV)"
-        paren_device_player = JellyHADeviceMediaPlayer(
+        paren_device_player = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_paren_1",
             "Living Room (Main) (Android TV)",
-            "JellyHA",
+            "EmbyHA",
         )
         self.assertTrue(
             paren_device_player._is_matching_device_session({
                 "Id": "s1",
                 "DeviceId": "other_id",
                 "DeviceName": "Living Room (Main)",
-                "Client": "Jellyfin for Android TV",
+                "Client": "Emby for Android TV",
             })
         )
         self.assertFalse(
@@ -184,13 +184,13 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
             })
         )
 
-        # 2. Nested parentheses inside client name: "iPhone (Jellyfin Mobile (iOS))"
-        nested_client_player = JellyHADeviceMediaPlayer(
+        # 2. Nested parentheses inside client name: "iPhone (Emby Mobile (iOS))"
+        nested_client_player = EmbyHADeviceMediaPlayer(
             self.mock_coordinator,
             self.mock_entry,
             "dev_paren_2",
-            "iPhone (Jellyfin Mobile (iOS))",
-            "JellyHA",
+            "iPhone (Emby Mobile (iOS))",
+            "EmbyHA",
         )
         self.assertTrue(
             nested_client_player._is_matching_device_session({
@@ -201,35 +201,35 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
             })
         )
 
-        # 3. Extra whitespace & hyphenated "Jellyfin-" prefix
+        # 3. Extra whitespace & hyphenated "Emby-" prefix
         self.assertEqual(
-            JellyHADeviceMediaPlayer._normalize_client_name("Jellyfin  for  Android TV"),
+            EmbyHADeviceMediaPlayer._normalize_client_name("Emby  for  Android TV"),
             "android tv",
         )
         self.assertEqual(
-            JellyHADeviceMediaPlayer._normalize_client_name("Jellyfin-Android TV"),
+            EmbyHADeviceMediaPlayer._normalize_client_name("Emby-Android TV"),
             "android tv",
         )
 
-        # 4. Non-Jellyfin client literally starting with "For " is NOT stripped
+        # 4. Non-Emby client literally starting with "For " is NOT stripped
         self.assertEqual(
-            JellyHADeviceMediaPlayer._normalize_client_name("For Kodi"),
+            EmbyHADeviceMediaPlayer._normalize_client_name("For Kodi"),
             "for kodi",
         )
         self.assertNotEqual(
-            JellyHADeviceMediaPlayer._normalize_client_name("For Kodi"),
-            JellyHADeviceMediaPlayer._normalize_client_name("Kodi"),
+            EmbyHADeviceMediaPlayer._normalize_client_name("For Kodi"),
+            EmbyHADeviceMediaPlayer._normalize_client_name("Kodi"),
         )
 
     def test_config_flow_device_select_preserves_client_in_device_map(self):
         """Verify config flow device select step maps device ID to full label with client info."""
-        flow = JellyHAConfigFlow()
-        flow._server_url = "http://jellyfin.local:8096"
+        flow = EmbyHAConfigFlow()
+        flow._server_url = "http://emby.local:8096"
         flow._api_key = "admin_token"
         flow._devices = [
             {"Id": "dev_1", "Name": "samsung SM-S911B", "AppName": "Moonfin for Android"},
             {"Id": "dev_2", "Name": "samsung SM-S911B", "AppName": "Android"},
-            {"Id": "dev_3", "Name": "LG Smart TV", "AppName": "Jellyfin Web"},
+            {"Id": "dev_3", "Name": "LG Smart TV", "AppName": "Emby Web"},
         ]
         flow.async_show_form = MagicMock(return_value={"type": "form", "step_id": "device_select"})
 
@@ -248,11 +248,11 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             flow._device_map["dev_3"],
-            "LG Smart TV (Jellyfin Web)",
+            "LG Smart TV (Emby Web)",
         )
 
     async def test_async_setup_entry_enriches_device_names(self):
-        """Verify media player setup dynamically enriches configured device names from Jellyfin API."""
+        """Verify media player setup dynamically enriches configured device names from Emby API."""
         mock_hass = MagicMock()
         mock_entry = MagicMock()
         mock_entry.data = {}
@@ -286,7 +286,7 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
 
         await media_player_async_setup_entry(mock_hass, mock_entry, async_add_entities)
 
-        device_players = [e for e in added_entities if isinstance(e, JellyHADeviceMediaPlayer)]
+        device_players = [e for e in added_entities if isinstance(e, EmbyHADeviceMediaPlayer)]
         self.assertEqual(len(device_players), 2)
 
         names = {dp._attr_name for dp in device_players}
@@ -329,7 +329,7 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
         players = {
             e._device_id: e
             for e in added_entities
-            if isinstance(e, JellyHADeviceMediaPlayer)
+            if isinstance(e, EmbyHADeviceMediaPlayer)
         }
         shield_a = players["shield_a"]
         shield_b = players["shield_b"]
@@ -357,7 +357,7 @@ class TestDeviceMediaPlayer(unittest.IsolatedAsyncioTestCase):
             "Id": "sess_tv",
             "DeviceId": "different_android_tv_runtime_id",
             "DeviceName": "Living Room TV",
-            "Client": "Jellyfin for Android TV",
+            "Client": "Emby for Android TV",
         }
 
         # Each Shield only matches its own DeviceId session

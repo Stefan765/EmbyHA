@@ -1,32 +1,32 @@
-"""Unit tests verifying state_class configuration on JellyHA numeric sensors (Issue #69)."""
+"""Unit tests verifying state_class configuration on EmbyHA numeric sensors (Issue #69)."""
 import unittest
 import tests.ha_mock  # Load HA mock environment
 
 from homeassistant.components.sensor import SensorStateClass
-from custom_components.jellyha.sensor import (
-    JellyHALibrarySensor,
-    JellyHAFavoritesCountSensor,
-    JellyHAUnwatchedCountSensor,
-    JellyHAUnwatchedMoviesSensor,
-    JellyHAUnwatchedSeriesSensor,
-    JellyHAUnwatchedEpisodesSensor,
-    JellyHAWatchedCountSensor,
-    JellyHAWatchedEpisodesSensor,
-    JellyHAWatchedSeriesSensor,
-    JellyHAWatchedMoviesSensor,
-    JellyHAMoviesCountSensor,
-    JellyHASeriesCountSensor,
-    JellyHAEpisodesCountSensor,
-    JellyHAActiveSessionsSensor,
-    JellyHAConnectedClientsSensor,
-    JellyHATranscodingSessionsSensor,
-    JellyHAMediaStorageFreeSensor,
-    JellyHALiveTVChannelsSensor,
-    JellyHAMediaStorageFreePercentSensor,
-    JellyHAMoviesPercentageSensor,
-    JellyHASeriesPercentageSensor,
-    JellyHAEpisodesPercentageSensor,
-    JellyHALibraryStorageSensor,
+from custom_components.embyha.sensor import (
+    EmbyHALibrarySensor,
+    EmbyHAFavoritesCountSensor,
+    EmbyHAUnwatchedCountSensor,
+    EmbyHAUnwatchedMoviesSensor,
+    EmbyHAUnwatchedSeriesSensor,
+    EmbyHAUnwatchedEpisodesSensor,
+    EmbyHAWatchedCountSensor,
+    EmbyHAWatchedEpisodesSensor,
+    EmbyHAWatchedSeriesSensor,
+    EmbyHAWatchedMoviesSensor,
+    EmbyHAMoviesCountSensor,
+    EmbyHASeriesCountSensor,
+    EmbyHAEpisodesCountSensor,
+    EmbyHAActiveSessionsSensor,
+    EmbyHAConnectedClientsSensor,
+    EmbyHATranscodingSessionsSensor,
+    EmbyHAMediaStorageFreeSensor,
+    EmbyHALiveTVChannelsSensor,
+    EmbyHAMediaStorageFreePercentSensor,
+    EmbyHAMoviesPercentageSensor,
+    EmbyHASeriesPercentageSensor,
+    EmbyHAEpisodesPercentageSensor,
+    EmbyHALibraryStorageSensor,
 )
 
 
@@ -36,22 +36,22 @@ class TestSensorStateClasses(unittest.TestCase):
     def test_count_sensors_have_measurement_state_class(self):
         """Verify issue #69: count sensors define SensorStateClass.MEASUREMENT so HA charts them as graphs."""
         count_sensor_classes = [
-            JellyHALibrarySensor,
-            JellyHAFavoritesCountSensor,
-            JellyHAUnwatchedCountSensor,
-            JellyHAUnwatchedMoviesSensor,
-            JellyHAUnwatchedSeriesSensor,
-            JellyHAUnwatchedEpisodesSensor,
-            JellyHAWatchedCountSensor,
-            JellyHAWatchedEpisodesSensor,
-            JellyHAWatchedSeriesSensor,
-            JellyHAWatchedMoviesSensor,
-            JellyHAMoviesCountSensor,
-            JellyHASeriesCountSensor,
-            JellyHAEpisodesCountSensor,
-            JellyHAActiveSessionsSensor,
-            JellyHAConnectedClientsSensor,
-            JellyHATranscodingSessionsSensor,
+            EmbyHALibrarySensor,
+            EmbyHAFavoritesCountSensor,
+            EmbyHAUnwatchedCountSensor,
+            EmbyHAUnwatchedMoviesSensor,
+            EmbyHAUnwatchedSeriesSensor,
+            EmbyHAUnwatchedEpisodesSensor,
+            EmbyHAWatchedCountSensor,
+            EmbyHAWatchedEpisodesSensor,
+            EmbyHAWatchedSeriesSensor,
+            EmbyHAWatchedMoviesSensor,
+            EmbyHAMoviesCountSensor,
+            EmbyHASeriesCountSensor,
+            EmbyHAEpisodesCountSensor,
+            EmbyHAActiveSessionsSensor,
+            EmbyHAConnectedClientsSensor,
+            EmbyHATranscodingSessionsSensor,
         ]
 
         for sensor_cls in count_sensor_classes:
@@ -65,13 +65,13 @@ class TestSensorStateClasses(unittest.TestCase):
     def test_storage_and_percentage_sensors_have_measurement_state_class(self):
         """Verify storage and percentage sensors also define SensorStateClass.MEASUREMENT."""
         measurement_sensor_classes = [
-            JellyHAMediaStorageFreeSensor,
-            JellyHALiveTVChannelsSensor,
-            JellyHAMediaStorageFreePercentSensor,
-            JellyHAMoviesPercentageSensor,
-            JellyHASeriesPercentageSensor,
-            JellyHAEpisodesPercentageSensor,
-            JellyHALibraryStorageSensor,
+            EmbyHAMediaStorageFreeSensor,
+            EmbyHALiveTVChannelsSensor,
+            EmbyHAMediaStorageFreePercentSensor,
+            EmbyHAMoviesPercentageSensor,
+            EmbyHASeriesPercentageSensor,
+            EmbyHAEpisodesPercentageSensor,
+            EmbyHALibraryStorageSensor,
         ]
 
         for sensor_cls in measurement_sensor_classes:

@@ -23,10 +23,10 @@ if (typeof window === 'undefined') {
     };
 }
 
-import { JellyHABrowserPlayer } from '../src/components/jellyha-browser-player';
+import { EmbyHABrowserPlayer } from '../src/components/embyha-browser-player';
 
-describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
-    let player: JellyHABrowserPlayer;
+describe('EmbyHABrowserPlayer HLS & Lifecycle', () => {
+    let player: EmbyHABrowserPlayer;
     let callWS: any;
     let mockHass: any;
 
@@ -35,21 +35,21 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
         mockHass = {
             callWS,
             states: {
-                'sensor.jellyha_server': {
-                    entity_id: 'sensor.jellyha_server',
+                'sensor.embyha_server': {
+                    entity_id: 'sensor.embyha_server',
                     state: 'online',
                     attributes: { config_entry_id: 'entry_123' },
                 },
             },
         };
-        player = new JellyHABrowserPlayer();
+        player = new EmbyHABrowserPlayer();
         player.hass = mockHass;
     });
 
-    it('resolves stream via jellyha/resolve_playback and handles DirectPlay', async () => {
+    it('resolves stream via embyha/resolve_playback and handles DirectPlay', async () => {
         callWS.mockResolvedValueOnce({
             play_method: 'DirectPlay',
-            url: '/api/jellyha/stream/entry_123/item_1?authSig=valid',
+            url: '/api/embyha/stream/entry_123/item_1?authSig=valid',
             mime_type: 'video/mp4',
         });
 
@@ -60,19 +60,19 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
         });
 
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/resolve_playback',
+            type: 'embyha/resolve_playback',
             item_id: 'item_1',
             config_entry_id: 'entry_123',
         });
-        expect(res.url).toBe('/api/jellyha/stream/entry_123/item_1?authSig=valid');
+        expect(res.url).toBe('/api/embyha/stream/entry_123/item_1?authSig=valid');
         expect(res.mimeType).toBe('video/mp4');
         expect((player as any)._playMethod).toBe('DirectPlay');
     });
 
-    it('resolves stream via jellyha/resolve_playback and handles Transcode with HLS token', async () => {
+    it('resolves stream via embyha/resolve_playback and handles Transcode with HLS token', async () => {
         callWS.mockResolvedValueOnce({
             play_method: 'Transcode',
-            url: '/api/jellyha/hls/tok_abc/master.m3u8?MediaSourceId=ms_1&PlaySessionId=ps_99',
+            url: '/api/embyha/hls/tok_abc/master.m3u8?MediaSourceId=ms_1&PlaySessionId=ps_99',
             mime_type: 'application/x-mpegURL',
             play_session_id: 'ps_99',
             token: 'tok_abc',
@@ -85,11 +85,11 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
         });
 
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/resolve_playback',
+            type: 'embyha/resolve_playback',
             item_id: 'item_2',
             config_entry_id: 'entry_123',
         });
-        expect(res.url).toContain('/api/jellyha/hls/tok_abc/master.m3u8');
+        expect(res.url).toContain('/api/embyha/hls/tok_abc/master.m3u8');
         expect(res.mimeType).toBe('application/x-mpegURL');
         expect((player as any)._playMethod).toBe('Transcode');
         expect((player as any)._playSessionId).toBe('ps_99');
@@ -107,7 +107,7 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
 
         expect(mockDestroy).toHaveBeenCalled();
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/stop_playback',
+            type: 'embyha/stop_playback',
             token: 'tok_abc',
             play_session_id: 'ps_99',
         });
@@ -155,10 +155,10 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
         });
     });
 
-    it('passes audio_stream_index to jellyha/resolve_playback when switching audio tracks', async () => {
+    it('passes audio_stream_index to embyha/resolve_playback when switching audio tracks', async () => {
         callWS.mockResolvedValueOnce({
             play_method: 'Transcode',
-            url: '/api/jellyha/hls/tok_new/master.m3u8?AudioStreamIndex=3',
+            url: '/api/embyha/hls/tok_new/master.m3u8?AudioStreamIndex=3',
             mime_type: 'application/x-mpegURL',
             play_session_id: 'ps_new',
             token: 'tok_new',
@@ -172,7 +172,7 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
         });
 
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/resolve_playback',
+            type: 'embyha/resolve_playback',
             item_id: 'item_1',
             config_entry_id: 'entry_123',
             audio_stream_index: 3,
@@ -208,13 +208,13 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
 
         // First callWS is stop_playback for old session, second is resolve_playback for new audio stream
         callWS.mockImplementation((msg: any) => {
-            if (msg.type === 'jellyha/stop_playback') {
+            if (msg.type === 'embyha/stop_playback') {
                 return Promise.resolve({ success: true });
             }
-            if (msg.type === 'jellyha/resolve_playback') {
+            if (msg.type === 'embyha/resolve_playback') {
                 return Promise.resolve({
                     play_method: 'Transcode',
-                    url: '/api/jellyha/hls/new_tok/master.m3u8?AudioStreamIndex=2',
+                    url: '/api/embyha/hls/new_tok/master.m3u8?AudioStreamIndex=2',
                     mime_type: 'application/x-mpegURL',
                     play_session_id: 'new_ps',
                     token: 'new_tok',
@@ -227,12 +227,12 @@ describe('JellyHABrowserPlayer HLS & Lifecycle', () => {
 
         expect((player as any)._selectedAudioIndex).toBe(2);
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/stop_playback',
+            type: 'embyha/stop_playback',
             token: 'old_tok',
             play_session_id: 'old_ps',
         });
         expect(callWS).toHaveBeenCalledWith({
-            type: 'jellyha/resolve_playback',
+            type: 'embyha/resolve_playback',
             item_id: 'item_1',
             config_entry_id: 'entry_123',
             audio_stream_index: 2,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated static and unit-test security check for JellyHA."""
+"""Automated static and unit-test security check for EmbyHA."""
 from __future__ import annotations
 
 import pathlib
@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BACKEND_DIR = ROOT / "custom_components" / "jellyha"
+BACKEND_DIR = ROOT / "custom_components" / "embyha"
 FRONTEND_DIR = ROOT / "src"
 
 SECURITY_TESTS = [
@@ -40,7 +40,7 @@ def _scan_files(base: pathlib.Path, glob: str, rules: list[tuple[str, re.Pattern
 
 
 def run_static_checks() -> list[str]:
-    """Run JellyHA-specific and general static security checks."""
+    """Run EmbyHA-specific and general static security checks."""
     py_rules: list[tuple[str, re.Pattern[str], set[str]]] = [
         ("Dangerous Python eval/exec", re.compile(r"\b(eval|exec)\s*\("), set()),
         ("Insecure pickle/marshal", re.compile(r"\b(pickle|marshal)\.loads?\s*\("), set()),
@@ -67,7 +67,7 @@ def run_static_checks() -> list[str]:
             {"src/shared/safe-url.ts"},
         ),
         (
-            "Raw Jellyfin API key extraction/forwarding in frontend",
+            "Raw Emby API key extraction/forwarding in frontend",
             re.compile(r"[?&](?:api_key|ApiKey)="),
             set(),
         ),
@@ -92,7 +92,7 @@ def run_security_tests() -> int:
 
 
 def main() -> int:
-    print("=== JellyHA Security Check ===")
+    print("=== EmbyHA Security Check ===")
     static_findings = run_static_checks()
     if static_findings:
         print("\nStatic security check failures:")
@@ -109,7 +109,7 @@ def main() -> int:
 
     if static_findings or test_rc != 0:
         return 1
-    print("\nAll JellyHA security checks passed.")
+    print("\nAll EmbyHA security checks passed.")
     return 0
 
 

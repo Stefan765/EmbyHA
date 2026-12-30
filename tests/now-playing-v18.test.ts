@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { JellyHANowPlayingCard } from '../src/cards/jellyha-now-playing-card';
+import { EmbyHANowPlayingCard } from '../src/cards/embyha-now-playing-card';
 
 describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
     let card: any;
@@ -8,14 +8,14 @@ describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
 
     beforeEach(() => {
         callService = vi.fn().mockResolvedValue(undefined);
-        card = new JellyHANowPlayingCard();
+        card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
-            entity: 'media_player.jellyha_device_shield',
+            type: 'custom:embyha-now-playing-card',
+            entity: 'media_player.embyha_device_shield',
         });
 
         shieldState = {
-            entity_id: 'media_player.jellyha_device_shield',
+            entity_id: 'media_player.embyha_device_shield',
             state: 'playing',
             attributes: {
                 friendly_name: 'SHIELD (Android TV)',
@@ -36,7 +36,7 @@ describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
             callService,
             callWS: vi.fn().mockResolvedValue({ item: null }),
             states: {
-                'media_player.jellyha_device_shield': shieldState,
+                'media_player.embyha_device_shield': shieldState,
                 'media_player.office_tv': {
                     entity_id: 'media_player.office_tv',
                     state: 'idle',
@@ -46,11 +46,11 @@ describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
                         supported_features: 512,
                     },
                 },
-                'media_player.jellyha_library_browser': {
-                    entity_id: 'media_player.jellyha_library_browser',
+                'media_player.embyha_library_browser': {
+                    entity_id: 'media_player.embyha_library_browser',
                     state: 'idle',
                     attributes: {
-                        friendly_name: 'JellyHA Library Browser',
+                        friendly_name: 'EmbyHA Library Browser',
                         supported_features: 512,
                     },
                 },
@@ -58,13 +58,13 @@ describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
         } as any;
     });
 
-    it('detects active Intro segment from entity attributes and calls jellyha.skip_segment', async () => {
+    it('detects active Intro segment from entity attributes and calls embyha.skip_segment', async () => {
         const seg = card._getActiveSegment(shieldState, null, 45);
         expect(seg).toEqual({ type: 'Intro', label: 'Skip Intro', endSeconds: 95.0 });
 
         await card._handleSkipSegment({ stopPropagation: vi.fn() } as any, shieldState, 95.0);
-        expect(callService).toHaveBeenCalledWith('jellyha', 'skip_segment', {
-            entity_id: 'media_player.jellyha_device_shield',
+        expect(callService).toHaveBeenCalledWith('embyha', 'skip_segment', {
+            entity_id: 'media_player.embyha_device_shield',
             session_id: 'sess_shield',
             end_seconds: 95.0,
         });
@@ -85,19 +85,19 @@ describe('Now Playing Card - v1.8 Skip Segment & Follow-Me Transfer', () => {
         expect(seg).toEqual({ type: 'Outro', label: 'Skip Outro', endSeconds: 2520 });
     });
 
-    it('auto-discovers transfer targets (excluding source & library browser) and calls jellyha.transfer_playback', async () => {
-        const targets = card._getTransferTargets('media_player.jellyha_device_shield');
+    it('auto-discovers transfer targets (excluding source & library browser) and calls embyha.transfer_playback', async () => {
+        const targets = card._getTransferTargets('media_player.embyha_device_shield');
         expect(targets).toHaveLength(1);
         expect(targets[0].entity_id).toBe('media_player.office_tv');
         expect(targets[0].name).toBe('Office TV');
 
         await card._handleTransferToTarget(
             { stopPropagation: vi.fn() } as any,
-            'media_player.jellyha_device_shield',
+            'media_player.embyha_device_shield',
             'media_player.office_tv'
         );
-        expect(callService).toHaveBeenCalledWith('jellyha', 'transfer_playback', {
-            source_entity_id: 'media_player.jellyha_device_shield',
+        expect(callService).toHaveBeenCalledWith('embyha', 'transfer_playback', {
+            source_entity_id: 'media_player.embyha_device_shield',
             target_entity_id: 'media_player.office_tv',
             source_action: 'stop',
             rewind_seconds: 2,

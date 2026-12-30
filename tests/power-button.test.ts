@@ -80,7 +80,7 @@ describe('Power Button Logic & Stop-on-Power-Off', () => {
 
         it('does not fall back to sensor entity when power_entity is absent', () => {
             const target = resolveTargetPowerEntity({
-                entity: 'sensor.jellyha_now_playing',
+                entity: 'sensor.embyha_now_playing',
             } as any);
             expect(target).toBeUndefined();
         });

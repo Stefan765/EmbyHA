@@ -1,4 +1,4 @@
-"""Unit tests for v1.8 features: jellyha.skip_segment and jellyha.transfer_playback."""
+"""Unit tests for v1.8 features: embyha.skip_segment and embyha.transfer_playback."""
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -9,9 +9,9 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.hls_manager import HlsSessionManager
-from custom_components.jellyha.services import async_register_services
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.hls_manager import HlsSessionManager
+from custom_components.embyha.services import async_register_services
 
 
 VALID_ITEM_ID = "11d6bf041f2b4cfbbae8d4f17fa2ab2e"
@@ -40,8 +40,8 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         self.mock_hass.async_add_executor_job = _run_exec
 
         self.mock_api = MagicMock()
-        self.mock_api._server_url = "http://jellyfin.local:8096"
-        self.mock_api.server_url = "http://jellyfin.local:8096"
+        self.mock_api._server_url = "http://emby.local:8096"
+        self.mock_api.server_url = "http://emby.local:8096"
         self.mock_api._api_key = "secret_key_123"
         self.mock_api.api_key = "secret_key_123"
         self.mock_api.session_seek = AsyncMock(return_value=True)
@@ -50,7 +50,7 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         self.mock_api.get_user = AsyncMock(return_value={"Configuration": {}})
         self.mock_api.get_stream_path = (
             lambda entry_id, item_id, item_type="Video", filename=None:
-            f"/api/jellyha/stream/{entry_id}/{item_id}?media_type=Videos"
+            f"/api/embyha/stream/{entry_id}/{item_id}?media_type=Videos"
         )
         self.mock_api.get_item = AsyncMock(return_value={
             "Id": VALID_ITEM_ID,
@@ -80,8 +80,8 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
 
         await async_register_services(self.mock_hass)
 
-    async def test_skip_segment_native_jellyfin_session(self) -> None:
-        """skip_segment seeks native Jellyfin session to segment_end_seconds."""
+    async def test_skip_segment_native_emby_session(self) -> None:
+        """skip_segment seeks native Emby session to segment_end_seconds."""
         state = MagicMock()
         state.attributes = {
             "session_id": "sess_abc",
@@ -91,9 +91,9 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         self.mock_hass.states.get = MagicMock(return_value=state)
 
         call = MagicMock()
-        call.data = {"entity_id": "media_player.jellyha_device_shield"}
+        call.data = {"entity_id": "media_player.embyha_device_shield"}
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=self.mock_coord):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=self.mock_coord):
             await self.registered["skip_segment"](call)
 
         self.mock_api.session_seek.assert_called_once_with("sess_abc", 955_000_000)
@@ -124,8 +124,8 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
             await self.registered["skip_segment"](call)
         self.mock_api.session_seek.assert_not_called()
 
-    async def test_transfer_playback_jellyfin_to_chromecast_with_rewind(self) -> None:
-        """transfer_playback moves Jellyfin session to Chromecast with current_time and stops source."""
+    async def test_transfer_playback_emby_to_chromecast_with_rewind(self) -> None:
+        """transfer_playback moves Emby session to Chromecast with current_time and stops source."""
         source_state = MagicMock()
         source_state.state = "paused"
         source_state.attributes = {
@@ -137,19 +137,19 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         target_state.state = "idle"
         target_state.attributes = {}
 
-        self.mock_hass.states.get = lambda eid: source_state if eid == "media_player.jellyha_device_shield" else target_state
+        self.mock_hass.states.get = lambda eid: source_state if eid == "media_player.embyha_device_shield" else target_state
 
         call = MagicMock()
         call.data = {
-            "source_entity_id": "media_player.jellyha_device_shield",
+            "source_entity_id": "media_player.embyha_device_shield",
             "target_entity_id": "media_player.office_tv",
             "source_action": "stop",
             "rewind_seconds": 2.0,
         }
 
         with (
-            patch("custom_components.jellyha.services._get_coordinator", return_value=self.mock_coord),
-            patch("custom_components.jellyha.services.get_url", return_value="http://ha.local:8123"),
+            patch("custom_components.embyha.services._get_coordinator", return_value=self.mock_coord),
+            patch("custom_components.embyha.services.get_url", return_value="http://ha.local:8123"),
         ):
             await self.registered["transfer_playback"](call)
 
@@ -160,15 +160,15 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("secret_key_123", play_payload[ATTR_MEDIA_CONTENT_ID])
         self.mock_api.session_control.assert_called_once_with("src_sess_1", "Stop")
 
-    async def test_transfer_playback_chromecast_hls_to_jellyfin_client(self) -> None:
-        """transfer_playback resolves active HLS token on Chromecast and resumes on Jellyfin device."""
+    async def test_transfer_playback_chromecast_hls_to_emby_client(self) -> None:
+        """transfer_playback resolves active HLS token on Chromecast and resumes on Emby device."""
         hls_manager = HlsSessionManager(self.mock_hass)
         hls_sess = hls_manager.create_session(
             entry_id=VALID_ENTRY_ID,
             item_id=VALID_ITEM_ID,
             play_session_id="ps_1",
             media_source_id=VALID_ITEM_ID,
-            server_url="http://jellyfin.local:8096",
+            server_url="http://emby.local:8096",
             api_key="k",
             api=self.mock_api,
         )
@@ -177,7 +177,7 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         source_state = MagicMock()
         source_state.state = "paused"
         source_state.attributes = {
-            "media_content_id": f"http://ha.local:8123/api/jellyha/hls/{hls_sess.token}/master.m3u8",
+            "media_content_id": f"http://ha.local:8123/api/embyha/hls/{hls_sess.token}/master.m3u8",
             "media_position": 120.0,
         }
         target_state = MagicMock()
@@ -193,12 +193,12 @@ class TestSkipSegmentAndTransferPlayback(unittest.IsolatedAsyncioTestCase):
         call = MagicMock()
         call.data = {
             "source_entity_id": "media_player.office_tv",
-            "target_entity_id": "media_player.jellyha_device_shield",
+            "target_entity_id": "media_player.embyha_device_shield",
             "source_action": "pause",
             "rewind_seconds": 5.0,
         }
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=self.mock_coord):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=self.mock_coord):
             await self.registered["transfer_playback"](call)
 
         self.mock_api.session_play.assert_called_once_with(

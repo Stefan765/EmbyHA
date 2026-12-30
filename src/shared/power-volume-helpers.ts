@@ -1,7 +1,7 @@
 /**
- * Helper utilities for Power button and Volume controls in JellyHA
+ * Helper utilities for Power button and Volume controls in EmbyHA
  */
-import { HomeAssistant, JellyHANowPlayingCardConfig, JellyHALibraryCardConfig, MediaItem } from './types';
+import { HomeAssistant, EmbyHANowPlayingCardConfig, EmbyHALibraryCardConfig, MediaItem } from './types';
 
 export interface PowerStateInfo {
     isAvailable: boolean;
@@ -26,7 +26,7 @@ export interface VolumeStateInfo {
  * 3. Otherwise undefined.
  */
 export function resolveTargetPowerEntity(
-    config?: Partial<JellyHANowPlayingCardConfig>
+    config?: Partial<EmbyHANowPlayingCardConfig>
 ): string | undefined {
     if (config?.power_entity) {
         return config.power_entity;
@@ -134,7 +134,7 @@ export async function callPowerAction(
         }
     } catch (err) {
         // Log error gracefully rather than throwing unhandled exception
-        console.error(`[JellyHA] Failed to call power action for ${powerEntity}:`, err);
+        console.error(`[EmbyHA] Failed to call power action for ${powerEntity}:`, err);
     }
 }
 
@@ -144,7 +144,7 @@ export async function callPowerAction(
 function getCachedVolume(entityId: string): number | undefined {
     try {
         if (typeof localStorage !== 'undefined') {
-            const val = localStorage.getItem(`jellyha_volume_${entityId}`);
+            const val = localStorage.getItem(`embyha_volume_${entityId}`);
             if (val !== null) {
                 const num = Number(val);
                 if (!isNaN(num) && num >= 0 && num <= 1) {
@@ -164,7 +164,7 @@ function getCachedVolume(entityId: string): number | undefined {
 export function setCachedVolume(entityId: string, level: number): void {
     try {
         if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(`jellyha_volume_${entityId}`, String(level));
+            localStorage.setItem(`embyha_volume_${entityId}`, String(level));
         }
     } catch {
         // Ignore localStorage errors
@@ -265,7 +265,7 @@ export async function setVolumeLevel(
             });
         }
     } catch (err) {
-        console.error(`[JellyHA] Failed to set volume level for ${entityId}:`, err);
+        console.error(`[EmbyHA] Failed to set volume level for ${entityId}:`, err);
     }
 }
 
@@ -313,18 +313,18 @@ export async function toggleMute(
             });
         }
     } catch (err) {
-        console.error(`[JellyHA] Failed to toggle mute for ${entityId}:`, err);
+        console.error(`[EmbyHA] Failed to toggle mute for ${entityId}:`, err);
     }
 }
 
 /**
  * Resolves the base sensor prefix from a media player or sensor entity ID.
  * Examples:
- * - media_player.jellyha_admin -> sensor.jellyha
- * - media_player.jellyha_user_admin -> sensor.jellyha
- * - media_player.jellyha_device_tv -> sensor.jellyha
- * - media_player.jellyha_office_user_marko -> sensor.jellyha_office
- * - sensor.jellyha_now_playing_admin -> sensor.jellyha
+ * - media_player.embyha_admin -> sensor.embyha
+ * - media_player.embyha_user_admin -> sensor.embyha
+ * - media_player.embyha_device_tv -> sensor.embyha
+ * - media_player.embyha_office_user_marko -> sensor.embyha_office
+ * - sensor.embyha_now_playing_admin -> sensor.embyha
  */
 export function resolveInstanceSensorBase(entityId: string): string {
     if (!entityId || typeof entityId !== 'string') return '';
@@ -370,12 +370,12 @@ function titleContains(container?: string, target?: string): boolean {
 
 /**
  * Resolves the media player entity actively playing or paused for a given library media item.
- * Evaluates default_cast_device, default_client_device, and discovered active JellyHA session players.
+ * Evaluates default_cast_device, default_client_device, and discovered active EmbyHA session players.
  */
 export function findActiveMediaItemPlayer(
     item: MediaItem,
     hass?: HomeAssistant,
-    config?: JellyHALibraryCardConfig
+    config?: EmbyHALibraryCardConfig
 ): ActivePlayerInfo | null {
     if (!item || !hass?.states) return null;
 
@@ -389,10 +389,10 @@ export function findActiveMediaItemPlayer(
         candidateIds.push(config.default_client_device);
     }
 
-    // Include discovered active JellyHA media players (e.g. device players, user players)
+    // Include discovered active EmbyHA media players (e.g. device players, user players)
     for (const entityId of Object.keys(hass.states)) {
         if (
-            entityId.startsWith('media_player.jellyha_') &&
+            entityId.startsWith('media_player.embyha_') &&
             !entityId.includes('_library_browser') &&
             !entityId.endsWith('_browser') &&
             !candidateIds.includes(entityId)
@@ -527,7 +527,7 @@ export function findActiveMediaItemPlayer(
  */
 export function getLibraryWatchedPlayerEntities(
     hass?: HomeAssistant,
-    config?: JellyHALibraryCardConfig
+    config?: EmbyHALibraryCardConfig
 ): string[] {
     const list: string[] = [];
     if (config?.default_cast_device) list.push(config.default_cast_device);
@@ -537,7 +537,7 @@ export function getLibraryWatchedPlayerEntities(
     if (hass?.states) {
         for (const entityId of Object.keys(hass.states)) {
             if (
-                entityId.startsWith('media_player.jellyha_') &&
+                entityId.startsWith('media_player.embyha_') &&
                 !entityId.includes('_library_browser') &&
                 !entityId.endsWith('_browser') &&
                 !list.includes(entityId)
@@ -554,14 +554,14 @@ export function getLibraryWatchedPlayerEntities(
 
 /**
  * Stops playback on a target media player.
- * For Jellyfin client devices (e.g. media_player.jellyha_* or default_client_device)
+ * For Emby client devices (e.g. media_player.embyha_* or default_client_device)
  * or players that do not support turn_off, calls media_player.media_stop.
  * For cast devices or players that support turn_off, calls media_player.turn_off.
  */
 export async function stopMediaPlayback(
     hass: HomeAssistant,
     entityId: string,
-    config?: JellyHALibraryCardConfig
+    config?: EmbyHALibraryCardConfig
 ): Promise<void> {
     if (!hass || !entityId) return;
 
@@ -569,11 +569,11 @@ export async function stopMediaPlayback(
     const supportedFeatures = (stateObj?.attributes?.supported_features as number) || 0;
     const supportsTurnOff = Boolean(supportedFeatures & 256);
 
-    const isJellyfinClient =
-        entityId.startsWith('media_player.jellyha_') ||
+    const isEmbyClient =
+        entityId.startsWith('media_player.embyha_') ||
         Boolean(config?.default_client_device && entityId === config.default_client_device);
 
-    if (isJellyfinClient || !supportsTurnOff) {
+    if (isEmbyClient || !supportsTurnOff) {
         await hass.callService('media_player', 'media_stop', { entity_id: entityId });
     } else {
         await hass.callService('media_player', 'turn_off', { entity_id: entityId });

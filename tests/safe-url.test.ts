@@ -5,8 +5,8 @@ describe('safe-url utilities', () => {
   describe('isSafeExternalUrl', () => {
     it('accepts standard https and http URLs', () => {
       expect(isSafeExternalUrl('https://youtube.com/watch?v=dQw4w9WgXcQ')).toBe(true);
-      expect(isSafeExternalUrl('http://jellyfin.local:8096/web/index.html')).toBe(true);
-      expect(isSafeExternalUrl('https://app.jellyfin.org/#/details?id=123')).toBe(true);
+      expect(isSafeExternalUrl('http://emby.local:8096/web/index.html')).toBe(true);
+      expect(isSafeExternalUrl('https://app.emby.org/#/details?id=123')).toBe(true);
     });
 
     it('accepts valid vnd.youtube intent URIs', () => {

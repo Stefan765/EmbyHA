@@ -9,13 +9,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha import browse_media
-from custom_components.jellyha.api import JellyfinApiClient
-from custom_components.jellyha.coordinator import (
+from custom_components.embyha import browse_media
+from custom_components.embyha.api import EmbyApiClient
+from custom_components.embyha.coordinator import (
     _URL_CACHE_TTL,
     _get_or_sign_cached_url,
 )
-from custom_components.jellyha.media_source import JellyHAMediaSource
+from custom_components.embyha.media_source import EmbyHAMediaSource
 
 
 class _FakeBrowseMedia:
@@ -40,7 +40,7 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
         self.entry.entry_id = "entry_test_01"
         self.entry.data = {
             "user_id": "user_1",
-            "device_name": "JellyHA",
+            "device_name": "EmbyHA",
             "libraries": [],
         }
         self.entry.options = {}
@@ -57,19 +57,19 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
     def test_parse_item_id_normalizes_photo_and_genre_categories(self):
         """Plural photoalbums, music_genres, and genres normalize to singular when item_id is present."""
         self.assertEqual(
-            browse_media.parse_item_id("jellyha://photoalbums/abc123"),
+            browse_media.parse_item_id("embyha://photoalbums/abc123"),
             ("photoalbum", "abc123"),
         )
         self.assertEqual(
-            browse_media.parse_item_id("media-source://jellyha/e1/photoalbums/abc123"),
+            browse_media.parse_item_id("media-source://embyha/e1/photoalbums/abc123"),
             ("photoalbum", "abc123"),
         )
         self.assertEqual(
-            browse_media.parse_item_id("jellyha://music_genres/genre1"),
+            browse_media.parse_item_id("embyha://music_genres/genre1"),
             ("music_genre", "genre1"),
         )
         self.assertEqual(
-            browse_media.parse_item_id("media-source://jellyha/e1/genres/genre2"),
+            browse_media.parse_item_id("media-source://embyha/e1/genres/genre2"),
             ("genre", "genre2"),
         )
 
@@ -86,8 +86,8 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
             root = await browse_media.async_browse_media(self.hass, self.entry.entry_id)
 
         ids = [c.media_content_id for c in root.children]
-        self.assertIn("jellyha://photos", ids)
-        self.assertIn("jellyha://genres", ids)
+        self.assertIn("embyha://photos", ids)
+        self.assertIn("embyha://genres", ids)
 
     async def test_photos_list_albums_and_drilldown(self):
         """Photos root lists PhotoAlbums and drills down into sub-albums and playable Photos."""
@@ -120,18 +120,18 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             photos_root = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, "jellyha://photos"
+                self.hass, self.entry.entry_id, None, "embyha://photos"
             )
             self.assertEqual(len(photos_root.children), 1)
             self.assertEqual(
                 photos_root.children[0].media_content_id,
-                f"jellyha://photoalbum/{album_id}",
+                f"embyha://photoalbum/{album_id}",
             )
             self.assertTrue(photos_root.children[0].can_expand)
             self.assertFalse(photos_root.children[0].can_play)
 
             album_view = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, f"jellyha://photoalbum/{album_id}"
+                self.hass, self.entry.entry_id, None, f"embyha://photoalbum/{album_id}"
             )
             self.assertEqual(album_view.title, "Summer 2026")
             self.assertEqual(len(album_view.children), 2)
@@ -139,7 +139,7 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(album_view.children[0].can_expand)
             self.assertEqual(
                 album_view.children[0].media_content_id,
-                f"jellyha://photoalbum/{sub_album_id}",
+                f"embyha://photoalbum/{sub_album_id}",
             )
             # Photo
             self.assertTrue(album_view.children[1].can_play)
@@ -170,7 +170,7 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             photos_root = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, "jellyha://photos"
+                self.hass, self.entry.entry_id, None, "embyha://photos"
             )
 
         self.assertEqual(len(photos_root.children), 1)
@@ -178,9 +178,9 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(photos_root.children[0].can_play)
 
     async def test_media_source_resolves_photo_to_signed_image_proxy(self):
-        """MediaSource resolves Photo items to /api/jellyha/image/... instead of video streaming."""
+        """MediaSource resolves Photo items to /api/embyha/image/... instead of video streaming."""
         photo_id = "33333333444444445555555566666666"
-        real_api = JellyfinApiClient(
+        real_api = EmbyApiClient(
             server_url="http://192.168.1.253:8096",
             api_key="super_secret_key",
             session=MagicMock(),
@@ -195,7 +195,7 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
         )
         self.coordinator._api = real_api
 
-        source = JellyHAMediaSource(self.hass)
+        source = EmbyHAMediaSource(self.hass)
         item_req = MagicMock()
         item_req.identifier = f"{self.entry.entry_id}/item/{photo_id}"
         item_req.target_media_player = "media_player.living_room_chromecast"
@@ -209,7 +209,7 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.mime_type, "image/webp")
         self.assertEqual(
             result.url,
-            f"/api/jellyha/image/{self.entry.entry_id}/{photo_id}/Primary?authSig=signed",
+            f"/api/embyha/image/{self.entry.entry_id}/{photo_id}/Primary?authSig=signed",
         )
         self.assertNotIn("super_secret_key", result.url)
 
@@ -256,36 +256,36 @@ class TestPhotosAndGenreBrowsing(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             music_root = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, "jellyha://music"
+                self.hass, self.entry.entry_id, None, "embyha://music"
             )
-            self.assertIn("jellyha://music_genres", [c.media_content_id for c in music_root.children])
+            self.assertIn("embyha://music_genres", [c.media_content_id for c in music_root.children])
 
             mgenres = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, "jellyha://music_genres"
+                self.hass, self.entry.entry_id, None, "embyha://music_genres"
             )
             self.assertEqual(len(mgenres.children), 1)
             self.assertEqual(mgenres.children[0].title, "Rock")
 
             mgenre_items = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, f"jellyha://music_genre/{mgenre_id}"
+                self.hass, self.entry.entry_id, None, f"embyha://music_genre/{mgenre_id}"
             )
             self.assertEqual(mgenre_items.title, "Rock")
             self.assertEqual(len(mgenre_items.children), 1)
-            self.assertEqual(mgenre_items.children[0].media_content_id, f"jellyha://album/{album_id}")
+            self.assertEqual(mgenre_items.children[0].media_content_id, f"embyha://album/{album_id}")
 
             vgenres = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, "jellyha://genres"
+                self.hass, self.entry.entry_id, None, "embyha://genres"
             )
             self.assertEqual(len(vgenres.children), 1)
             self.assertEqual(vgenres.children[0].title, "Sci-Fi")
 
             vgenre_items = await browse_media.async_browse_media(
-                self.hass, self.entry.entry_id, None, f"jellyha://genre/{vgenre_id}"
+                self.hass, self.entry.entry_id, None, f"embyha://genre/{vgenre_id}"
             )
             self.assertEqual(len(vgenre_items.children), 2)
-            self.assertEqual(vgenre_items.children[0].media_content_id, f"jellyha://item/{movie_id}")
+            self.assertEqual(vgenre_items.children[0].media_content_id, f"embyha://item/{movie_id}")
             self.assertFalse(vgenre_items.children[0].can_expand)
-            self.assertEqual(vgenre_items.children[1].media_content_id, f"jellyha://show/{series_id}")
+            self.assertEqual(vgenre_items.children[1].media_content_id, f"embyha://show/{series_id}")
             self.assertTrue(vgenre_items.children[1].can_expand)
 
 
@@ -298,7 +298,7 @@ class TestUrlCacheMaxSize(unittest.TestCase):
         exp = timedelta(hours=24)
 
         with patch(
-            "custom_components.jellyha.coordinator._sign_path",
+            "custom_components.embyha.coordinator._sign_path",
             side_effect=lambda h, p, e: f"signed:{p}",
         ) as mock_sign:
             _get_or_sign_cached_url(cache, ("a", "Primary", "1"), hass, "/a", 100.0, exp, max_size=2)
@@ -325,7 +325,7 @@ class TestUrlCacheMaxSize(unittest.TestCase):
             counter["n"] += 1
             return f"signed:{p}:{counter['n']}"
 
-        with patch("custom_components.jellyha.coordinator._sign_path", side_effect=_fake_sign):
+        with patch("custom_components.embyha.coordinator._sign_path", side_effect=_fake_sign):
             first = _get_or_sign_cached_url(cache, ("x", "Primary", "1"), hass, "/x", 10.0, exp, max_size=10)
             second = _get_or_sign_cached_url(
                 cache, ("x", "Primary", "1"), hass, "/x", 10.0 + _URL_CACHE_TTL + 1.0, exp, max_size=10

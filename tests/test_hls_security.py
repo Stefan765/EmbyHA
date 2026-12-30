@@ -8,12 +8,12 @@ from unittest.mock import MagicMock, AsyncMock
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.hls_manager import (
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.hls_manager import (
     HlsSessionManager,
     MAX_SESSION_LIFETIME_SECONDS,
 )
-from custom_components.jellyha.views import JellyHAHlsView
+from custom_components.embyha.views import EmbyHAHlsView
 
 
 class TestHlsSecurity(unittest.IsolatedAsyncioTestCase):
@@ -24,14 +24,14 @@ class TestHlsSecurity(unittest.IsolatedAsyncioTestCase):
         self.api = MagicMock()
         self.api.session = MagicMock()
         self.api._headers = {"X-Emby-Token": "secret"}
-        self.hls_view = JellyHAHlsView(self.hass)
+        self.hls_view = EmbyHAHlsView(self.hass)
 
         self.session = self.manager.create_session(
             entry_id="01KMBE8QY54E8PPTNKYYD3FXGT",
             item_id="0123456789abcdef0123456789abcdef",
             play_session_id="play_session_123",
             media_source_id="0123456789abcdef0123456789abcdef",
-            server_url="https://jellyfin.local",
+            server_url="https://emby.local",
             api_key="secret_key",
             api=self.api,
         )

@@ -1,9 +1,9 @@
 # ==============================================================================
-# JellyHA Script: Card Click Action -> Play on Android TV (Wholphin)
+# EmbyHA Script: Card Click Action -> Play on Android TV (Wholphin)
 # ==============================================================================
 # Description:
 #   Plays the clicked movie or TV episode on an Android TV running Wholphin
-#   (Jellyfin Android TV client) using Home Assistant's Android Debug Bridge (ADB).
+#   (Emby Android TV client) using Home Assistant's Android Debug Bridge (ADB).
 #
 # Prerequisites (Home Assistant Setup):
 # -------------------------------------
@@ -19,7 +19,7 @@
 #
 # Why ADB is Required for Wholphin:
 # ---------------------------------
-#   Wholphin (damontecres/wholphin) does not implement incoming Jellyfin WebSocket
+#   Wholphin (damontecres/wholphin) does not implement incoming Emby WebSocket
 #   playback events (PlayNow / PlayMedia) while sitting idle in its menus.
 #   However, Wholphin's Android manifest supports a dedicated playback intent:
 #     Action: com.github.damontecres.wholphin.PLAYBACK
@@ -27,16 +27,16 @@
 #   ADB triggers this exact intent instantly, launching Wholphin and starting
 #   playback without requiring any user interaction on the TV.
 #
-# How to Use with JellyHA Library Card (Lovelace YAML):
+# How to Use with EmbyHA Library Card (Lovelace YAML):
 # -----------------------------------------------------
-# type: custom:jellyha-library-card
-# entity: sensor.jellyha_library
+# type: custom:embyha-library-card
+# entity: sensor.embyha_library
 # click_action: call-service
 # click_service: script.card_action_play_on_wholpin
 #
-# Variables Injected Automatically by JellyHA Library Card:
+# Variables Injected Automatically by EmbyHA Library Card:
 # ---------------------------------------------------------
-#   - item_id: Jellyfin Item GUID (e.g. "49ed9530ac681f148ca09b91ca7010c8")
+#   - item_id: Emby Item GUID (e.g. "49ed9530ac681f148ca09b91ca7010c8")
 #   - title / name: Media title (e.g. "Inception")
 #   - media_type: "Movie", "Series", "Episode", etc.
 #   - year: Release year (e.g. 2010)
@@ -45,7 +45,7 @@
 #   - episode: Episode number
 # ==============================================================================
 
-alias: "JellyHA: Play on Android TV (Wholphin)"
+alias: "EmbyHA: Play on Android TV (Wholphin)"
 description: "Plays the selected movie or episode on Android TV (Wholphin) via Android Debug Bridge (ADB)."
 mode: single
 icon: mdi:television-play
@@ -53,7 +53,7 @@ icon: mdi:television-play
 fields:
   item_id:
     name: Item ID
-    description: Jellyfin media item ID (automatically provided when clicking a card poster)
+    description: Emby media item ID (automatically provided when clicking a card poster)
     required: false
     example: "49ed9530ac681f148ca09b91ca7010c8"
     selector:
@@ -84,7 +84,7 @@ fields:
 sequence:
   - choose:
       # ------------------------------------------------------------------------
-      # Case A: Media item provided (from JellyHA Library Card click)
+      # Case A: Media item provided (from EmbyHA Library Card click)
       # ------------------------------------------------------------------------
       - conditions:
           - condition: template
@@ -93,7 +93,7 @@ sequence:
           # Log action in Home Assistant Logbook
           - action: logbook.log
             data:
-              name: "JellyHA"
+              name: "EmbyHA"
               message: >-
                 Playing {{ media_type | default('Media') }}: {{ title | default(item_id) }} {% if year %}({{ year }}){% endif %} on Android TV
               domain: media_player
@@ -127,12 +127,12 @@ sequence:
                       media_content_type: "url"
                       media_content_id: "wholphin://play?itemId={{ item_id }}"
 
-              # 3. Fallback: Jellyfin remote playback session via JellyHA
+              # 3. Fallback: Emby remote playback session via EmbyHA
               - conditions: []
                 sequence:
                   - action: media_player.play_media
                     target:
-                      entity_id: media_player.jellyha_android_tv
+                      entity_id: media_player.embyha_android_tv
                     data:
                       media_content_type: "{{ 'episode' if media_type == 'Episode' else 'movie' }}"
                       media_content_id: "{{ item_id }}"
@@ -147,7 +147,7 @@ sequence:
         sequence:
           - action: logbook.log
             data:
-              name: "JellyHA"
+              name: "EmbyHA"
               message: "Resume / Unpause playback on Android TV"
               domain: media_player
               entity_id: media_player.android_tv_10_10_10_135
@@ -164,4 +164,4 @@ sequence:
                 sequence:
                   - action: media_player.media_play
                     target:
-                      entity_id: media_player.jellyha_android_tv
+                      entity_id: media_player.embyha_android_tv

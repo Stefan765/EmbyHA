@@ -1,6 +1,6 @@
 # Services Reference
 
-JellyHA exposes custom Home Assistant actions/services under the `jellyha` domain for library management, multi-instance search, item manipulation, and media playback.
+EmbyHA exposes custom Home Assistant actions/services under the `embyha` domain for library management, multi-instance search, item manipulation, and media playback.
 
 ---
 
@@ -8,34 +8,34 @@ JellyHA exposes custom Home Assistant actions/services under the `jellyha` domai
 
 | Action | Description | Key Parameters |
 |---|---|---|
-| `jellyha.play_on_chromecast` | Cast media to Google Cast device. Passing a TV Series ID automatically resolves and casts the next unplayed episode (or Season 1 Episode 1). Supports subtitle burn-in transcoding and language priority selection. | `entity_id` (Req), `item_id` (Req), `subtitle_mode` (Opt), `subtitle_language` (Opt), `use_series_image` (Opt), `config_entry_id` (Opt) |
-| `jellyha.refresh_library` | Force refresh library data directly from Jellyfin. | `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
-| `jellyha.scan_library` | Ask Jellyfin to look for new and updated files in one library or in all libraries of one type (e.g. only movies or only TV shows). Unchanged items keep their metadata and images. Requires an API key or an administrator login. | `library_type` or `library_id` (one Req), `wait` (Opt), `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
-| `jellyha.delete_item` | Permanently delete an item from library and disk. Use with caution. | `item_id` (Req), `entity_id` (Opt), `config_entry_id` (Opt) |
-| `jellyha.mark_watched` | Mark an item as watched (`true`) or unwatched (`false`). | `item_id` (Req), `is_played` (Req), `config_entry_id` (Opt) |
-| `jellyha.update_favorite` | Add (`true`) or remove (`false`) an item from favorites. | `item_id` (Req), `is_favorite` (Req), `config_entry_id` (Opt) |
-| `jellyha.session_control` | Send transport commands to an active session (`Pause`, `Unpause`, `TogglePause`, `Stop`, `NextTrack`, `PreviousTrack`, `Shuffle`, `SetRepeatMode`). | `session_id` (Req), `command` (Req), `config_entry_id` (Opt) |
-| `jellyha.session_play` | Instruct an active Jellyfin client session or device player to play a media item (Movie, Episode, Song). Auto-resolves TV shows to the next unplayed episode. | `item_id` (Req), `entity_id` / `device_name` / `session_id` / `device_id` / `client` (Opt), `play_command` (`PlayNow`/`PlayNext`/`PlayLast`, Opt), `start_position_ticks` (Opt), `config_entry_id` (Opt) |
-| `jellyha.get_live_tv_channels` | Retrieve available Live TV channels, including number, display name, and normalized name with optional query search and pagination limit. Results are returned through `response_variable`. | `query` (Opt), `limit` (Opt), `config_entry_id` / `entity_id` / `server_entity_id` (Opt) |
-| `jellyha.play_live_tv_channel` | Resolve a Live TV channel by exact channel number or normalized name, then play its Jellyfin channel item on an active session. | `channel_number` or `channel_name` (one Req), `entity_id` / `session_id` / `device_name` / `device_id` / `client` (Opt), `server_entity_id` / `config_entry_id` (Opt) |
-| `jellyha.music_search` | High-performance search for tracks, albums, or artists with FLAC, ALAC, and Hi-Res audio specifications returned into `response_variable`. | `query`, `search_type`, `artist`, `album`, `genre`, `year`, `codec`, `is_hi_res`, `is_lossless`, `is_favorite`, `sort_by`, `sort_order`, `limit`, `offset` |
-| `jellyha.play_music` | Search and play music from Jellyfin directly on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Cast, Wiim). Ideal for voice commands and 1-tap automations. | `entity_id` (Req), `query` (Opt), `artist` (Opt), `album` (Opt), `search_type` (Opt), `codec` (Opt), `is_hi_res` (Opt), `is_lossless` (Opt), `item_id` (Opt) |
-| `jellyha.session_seek` | Seek an active playback session. Accepts `position_seconds` (seconds) or `position_ticks`. Use `0` to rewind. | `session_id` (Req), `position_seconds` (Opt), `position_ticks` (Opt), `config_entry_id` (Opt) |
-| `jellyha.session_general_command` | Send arbitrary commands to a Jellyfin playback session (e.g. `SetSubtitleStreamIndex`, `SetAudioStreamIndex`, `Mute`, `Unmute`, `SetVolume`, `DisplayMessage`). | `session_id` (Req), `command` (Req), `arguments` (Opt), `config_entry_id` (Opt) |
-| `jellyha.search` | Search and filter library media with advanced sorting and filtering, returning results into `response_variable`. | `query`, `media_type`, `sort_by`, `sort_order`, `parent_id`, `is_played`, `is_favorite`, `genre`, `year`, `min_rating`, `limit`, `config_entry_id` |
-| `jellyha.get_recommendations` | Fetch similar item recommendations based on a given item ID into `response_variable`. | `item_id` (Req), `limit` (Opt), `config_entry_id` (Opt) |
-| `jellyha.get_item` | Retrieve comprehensive item metadata into `response_variable`. | `item_id` (Req), `config_entry_id` (Opt) |
+| `embyha.play_on_chromecast` | Cast media to Google Cast device. Passing a TV Series ID automatically resolves and casts the next unplayed episode (or Season 1 Episode 1). Supports subtitle burn-in transcoding and language priority selection. | `entity_id` (Req), `item_id` (Req), `subtitle_mode` (Opt), `subtitle_language` (Opt), `use_series_image` (Opt), `config_entry_id` (Opt) |
+| `embyha.refresh_library` | Force refresh library data directly from Emby. | `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
+| `embyha.scan_library` | Ask Emby to look for new and updated files in one library or in all libraries of one type (e.g. only movies or only TV shows). Unchanged items keep their metadata and images. Requires an API key or an administrator login. | `library_type` or `library_id` (one Req), `wait` (Opt), `entity_id` (Opt), `server_entity_id` (Opt), `config_entry_id` (Opt) |
+| `embyha.delete_item` | Permanently delete an item from library and disk. Use with caution. | `item_id` (Req), `entity_id` (Opt), `config_entry_id` (Opt) |
+| `embyha.mark_watched` | Mark an item as watched (`true`) or unwatched (`false`). | `item_id` (Req), `is_played` (Req), `config_entry_id` (Opt) |
+| `embyha.update_favorite` | Add (`true`) or remove (`false`) an item from favorites. | `item_id` (Req), `is_favorite` (Req), `config_entry_id` (Opt) |
+| `embyha.session_control` | Send transport commands to an active session (`Pause`, `Unpause`, `TogglePause`, `Stop`, `NextTrack`, `PreviousTrack`, `Shuffle`, `SetRepeatMode`). | `session_id` (Req), `command` (Req), `config_entry_id` (Opt) |
+| `embyha.session_play` | Instruct an active Emby client session or device player to play a media item (Movie, Episode, Song). Auto-resolves TV shows to the next unplayed episode. | `item_id` (Req), `entity_id` / `device_name` / `session_id` / `device_id` / `client` (Opt), `play_command` (`PlayNow`/`PlayNext`/`PlayLast`, Opt), `start_position_ticks` (Opt), `config_entry_id` (Opt) |
+| `embyha.get_live_tv_channels` | Retrieve available Live TV channels, including number, display name, and normalized name with optional query search and pagination limit. Results are returned through `response_variable`. | `query` (Opt), `limit` (Opt), `config_entry_id` / `entity_id` / `server_entity_id` (Opt) |
+| `embyha.play_live_tv_channel` | Resolve a Live TV channel by exact channel number or normalized name, then play its Emby channel item on an active session. | `channel_number` or `channel_name` (one Req), `entity_id` / `session_id` / `device_name` / `device_id` / `client` (Opt), `server_entity_id` / `config_entry_id` (Opt) |
+| `embyha.music_search` | High-performance search for tracks, albums, or artists with FLAC, ALAC, and Hi-Res audio specifications returned into `response_variable`. | `query`, `search_type`, `artist`, `album`, `genre`, `year`, `codec`, `is_hi_res`, `is_lossless`, `is_favorite`, `sort_by`, `sort_order`, `limit`, `offset` |
+| `embyha.play_music` | Search and play music from Emby directly on any Home Assistant media player (e.g. Kitchen Speaker, Sonos, Cast, Wiim). Ideal for voice commands and 1-tap automations. | `entity_id` (Req), `query` (Opt), `artist` (Opt), `album` (Opt), `search_type` (Opt), `codec` (Opt), `is_hi_res` (Opt), `is_lossless` (Opt), `item_id` (Opt) |
+| `embyha.session_seek` | Seek an active playback session. Accepts `position_seconds` (seconds) or `position_ticks`. Use `0` to rewind. | `session_id` (Req), `position_seconds` (Opt), `position_ticks` (Opt), `config_entry_id` (Opt) |
+| `embyha.session_general_command` | Send arbitrary commands to a Emby playback session (e.g. `SetSubtitleStreamIndex`, `SetAudioStreamIndex`, `Mute`, `Unmute`, `SetVolume`, `DisplayMessage`). | `session_id` (Req), `command` (Req), `arguments` (Opt), `config_entry_id` (Opt) |
+| `embyha.search` | Search and filter library media with advanced sorting and filtering, returning results into `response_variable`. | `query`, `media_type`, `sort_by`, `sort_order`, `parent_id`, `is_played`, `is_favorite`, `genre`, `year`, `min_rating`, `limit`, `config_entry_id` |
+| `embyha.get_recommendations` | Fetch similar item recommendations based on a given item ID into `response_variable`. | `item_id` (Req), `limit` (Opt), `config_entry_id` (Opt) |
+| `embyha.get_item` | Retrieve comprehensive item metadata into `response_variable`. | `item_id` (Req), `config_entry_id` (Opt) |
 
 ---
 
 ## Multi-Instance Targeting
 
-When running multiple JellyHA servers (e.g., Primary Jellyfin and 4K Media Server), actions can target a specific server using any of the following parameters:
-- `config_entry_id`: The target JellyHA integration config entry GUID.
-- `server_entity_id`: Any sensor belonging to that server (e.g. `sensor.jellyha_primary_library`).
+When running multiple EmbyHA servers (e.g., Primary Emby and 4K Media Server), actions can target a specific server using any of the following parameters:
+- `config_entry_id`: The target EmbyHA integration config entry GUID.
+- `server_entity_id`: Any sensor belonging to that server (e.g. `sensor.embyha_primary_library`).
 - `entity_id`: A target entity belonging to that server.
 
-If omitted, the action automatically targets the first available JellyHA instance.
+If omitted, the action automatically targets the first available EmbyHA instance.
 
 ---
 
@@ -43,11 +43,11 @@ If omitted, the action automatically targets the first available JellyHA instanc
 
 ### Scan Only the Movie Libraries
 
-`jellyha.refresh_library` re-reads what Jellyfin already knows. `jellyha.scan_library` makes Jellyfin look for new files on disk.
-With `wait: true` the action ends when Jellyfin has finished and then refreshes the JellyHA library data, so a script that calls it stays `on` during the scan. It ends about 30 seconds after the scan. After 60 minutes the action fails with an error, while the scan continues in Jellyfin:
+`embyha.refresh_library` re-reads what Emby already knows. `embyha.scan_library` makes Emby look for new files on disk.
+With `wait: true` the action ends when Emby has finished and then refreshes the EmbyHA library data, so a script that calls it stays `on` during the scan. It ends about 30 seconds after the scan. After 60 minutes the action fails with an error, while the scan continues in Emby:
 
 ```yaml
-action: jellyha.scan_library
+action: embyha.scan_library
 data:
   library_type: movies
   wait: true
@@ -58,7 +58,7 @@ data:
 Search channels matching a query and return up to a specific limit into `response_variable`:
 
 ```yaml
-action: jellyha.get_live_tv_channels
+action: embyha.get_live_tv_channels
 data:
   query: "news"
   limit: 10
@@ -68,10 +68,10 @@ response_variable: tv_channels
 ### Play a Live TV Channel by Number
 
 ```yaml
-action: jellyha.play_live_tv_channel
+action: embyha.play_live_tv_channel
 data:
   channel_number: "3"
-  entity_id: media_player.jellyha_living_room_tv
+  entity_id: media_player.embyha_living_room_tv
 ```
 
 ### Play a Live TV Channel by Name
@@ -80,10 +80,10 @@ Names are normalized by lowercasing and removing non-alphanumeric characters,
 so `Comedy Central` can be passed as `comedycentral`.
 
 ```yaml
-action: jellyha.play_live_tv_channel
+action: embyha.play_live_tv_channel
 data:
   channel_name: Comedy Central
-  entity_id: media_player.jellyha_living_room_tv
+  entity_id: media_player.embyha_living_room_tv
 ```
 
 ### Home Assistant Voice / Assist Integration (Live TV Tuning)
@@ -102,17 +102,17 @@ trigger:
       - "Switch to channel {channel}"
       - "Put on {channel}"
 action:
-  - action: jellyha.play_live_tv_channel
+  - action: embyha.play_live_tv_channel
     data:
       channel_name: "{{ trigger.slots.channel }}"
-      entity_id: media_player.jellyha_living_room_tv
+      entity_id: media_player.embyha_living_room_tv
   - set_conversation_response: "Tuning to {{ trigger.slots.channel }}."
 ```
 
 ### Play Movie or Next Up Episode on Chromecast
 
 ```yaml
-action: jellyha.play_on_chromecast
+action: embyha.play_on_chromecast
 data:
   entity_id: media_player.living_room_chromecast
   item_id: "a7b2c1d8e4f5..."
@@ -121,7 +121,7 @@ data:
 ### Cast with Subtitles and Language Priority
 
 ```yaml
-action: jellyha.play_on_chromecast
+action: embyha.play_on_chromecast
 data:
   entity_id: media_player.office_tv
   item_id: "a7b2c1d8e4f5..."
@@ -130,7 +130,7 @@ data:
 ```
 
 #### Subtitle Modes:
-- `auto` *(default)*: Uses the Jellyfin user profile's subtitle preferences; falls back to English if unconfigured.
+- `auto` *(default)*: Uses the Emby user profile's subtitle preferences; falls back to English if unconfigured.
 - `none`: Disables subtitles completely.
 - `forced_only`: Only displays forced subtitle tracks (e.g. translation for foreign-language dialogue).
 - `custom`: Evaluates `subtitle_language` as a prioritized comma-separated list of 2-letter codes, 3-letter codes, or language names (e.g. `"sl, en"` or `"slv, eng"`), selecting the first match. Graphical formats (PGS, VOBSUB, DVDSUB) are automatically burned into the video stream via server-side transcoding.
@@ -138,7 +138,7 @@ data:
 ### Search Unwatched 4K / High-Rated Movies
 
 ```yaml
-service: jellyha.search
+service: embyha.search
 data:
   media_type: Movie
   is_played: false
@@ -151,7 +151,7 @@ response_variable: top_pick
 ### Mark Item as Watched
 
 ```yaml
-service: jellyha.mark_watched
+service: embyha.mark_watched
 data:
   item_id: "d8f34a8e..."
   is_played: true
@@ -160,7 +160,7 @@ data:
 ### Control Active Session
 
 ```yaml
-service: jellyha.session_control
+service: embyha.session_control
 data:
   session_id: "3e5c9b7..."
   command: TogglePause
@@ -169,20 +169,20 @@ data:
 ### Play Item on Client Session or Device Player
 
 ```yaml
-service: jellyha.session_play
+service: embyha.session_play
 data:
-  entity_id: media_player.jellyha_android_tv
+  entity_id: media_player.embyha_android_tv
   item_id: "d8f34a8e..."
   play_command: PlayNow
 ```
 
 > [!NOTE]
-> Remote playback relies on the target client implementing Jellyfin's remote control receiver protocol. Supported clients include **Android TV / Google TV / Fire TV**, **Moonfin for Android**, **Jellyfin Web**, **Jellyfin Media Player (Desktop)**, **Wholphin**, and **Roku**. The official Jellyfin Android mobile app and iOS/Swiftfin currently do not implement incoming remote playback initiation commands.
+> Remote playback relies on the target client implementing Emby's remote control receiver protocol. Supported clients include **Android TV / Google TV / Fire TV**, **Moonfin for Android**, **Emby Web**, **Emby Media Player (Desktop)**, **Wholphin**, and **Roku**. The official Emby Android mobile app and iOS/Swiftfin currently do not implement incoming remote playback initiation commands.
 
 ### Send General Command (e.g. Set Subtitle Track)
 
 ```yaml
-service: jellyha.session_general_command
+service: embyha.session_general_command
 data:
   session_id: "3e5c9b7..."
   command: SetSubtitleStreamIndex
@@ -195,7 +195,7 @@ data:
 Retrieve comprehensive metadata and disk file path for an item (e.g. to launch in an external player or script):
 
 ```yaml
-action: jellyha.get_item
+action: embyha.get_item
 data:
   item_id: "a7b2c1d8e4f5..."
 response_variable: movie_info
@@ -209,7 +209,7 @@ response_variable: movie_info
 Query the music library with indexed fast search and audio stream inspection:
 
 ```yaml
-action: jellyha.music_search
+action: embyha.music_search
 data:
   query: "Beautiful Day"
   artist: "U2"
@@ -232,10 +232,10 @@ response_variable: music_results
 
 ### Play Music on Any Media Player (Voice & Automation One-Shot)
 
-Play a song or album from Jellyfin directly on a speaker (`media_player.kitchen_speaker`, Sonos, Google Nest / Cast, Wiim, HomePod, etc.):
+Play a song or album from Emby directly on a speaker (`media_player.kitchen_speaker`, Sonos, Google Nest / Cast, Wiim, HomePod, etc.):
 
 ```yaml
-action: jellyha.play_music
+action: embyha.play_music
 data:
   entity_id: media_player.kitchen_speaker
   query: "It's a Beautiful Day"
@@ -256,7 +256,7 @@ trigger:
       - "Play {track} by {artist} on {speaker}"
       - "Play {track} on {speaker}"
 action:
-  - action: jellyha.play_music
+  - action: embyha.play_music
     data:
       entity_id: "media_player.{{ speaker | lower | replace(' ', '_') }}"
       query: "{{ trigger.slots.track }}"
@@ -266,24 +266,24 @@ action:
 
 ### Play Playlist on Any Speaker or Device
 
-Play a music or video playlist from Jellyfin on any Home Assistant speaker (Google Cast, Sonos, Wiim, HomePod) or directly on a Jellyfin client session, with optional track shuffling:
+Play a music or video playlist from Emby on any Home Assistant speaker (Google Cast, Sonos, Wiim, HomePod) or directly on a Emby client session, with optional track shuffling:
 
 ```yaml
-action: jellyha.play_playlist
+action: embyha.play_playlist
 data:
   entity_id: media_player.kitchen_speaker
   playlist: "Morning Coffee"
   shuffle: true
 ```
 
-*When targeting a Jellyfin client (e.g. `media_player.jellyha_living_room_tv`), the entire playlist is queued and managed natively by Jellyfin.*
+*When targeting a Emby client (e.g. `media_player.embyha_living_room_tv`), the entire playlist is queued and managed natively by Emby.*
 
 ### Retrieve User Playlists
 
 Query all playlists in the user's library with track count, duration, and thumbnail into `response_variable` (ideal for dynamic dashboard buttons or voice dropdowns):
 
 ```yaml
-action: jellyha.get_playlists
+action: embyha.get_playlists
 data:
   limit: 20
 response_variable: user_playlists
@@ -291,15 +291,15 @@ response_variable: user_playlists
 # Downstream script access:
 # {{ user_playlists.playlists[0].name }} -> "Morning Coffee"
 # {{ user_playlists.playlists[0].item_count }} -> 42
-# {{ user_playlists.playlists[0].image_url }} -> Jellyfin cover art URL
+# {{ user_playlists.playlists[0].image_url }} -> Emby cover art URL
 ```
 
 ### Retrieve BoxSets & Movie Collections
 
-Query all Movie Collections / BoxSets from Jellyfin, including their contained films and technical metadata:
+Query all Movie Collections / BoxSets from Emby, including their contained films and technical metadata:
 
 ```yaml
-action: jellyha.get_collections
+action: embyha.get_collections
 data:
   include_items: true
 response_variable: movie_collections

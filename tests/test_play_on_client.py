@@ -1,4 +1,4 @@
-"""Unit tests for Play on Jellyfin Client and session delegation (Issue #62)."""
+"""Unit tests for Play on Emby Client and session delegation (Issue #62)."""
 import sys
 import os
 import unittest
@@ -7,14 +7,14 @@ from unittest.mock import MagicMock, AsyncMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock
 
-from custom_components.jellyha.services import async_register_services
+from custom_components.embyha.services import async_register_services
 
 
 class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
-    """Test suite ensuring play_on_chromecast delegates to session_play for Jellyfin client entities."""
+    """Test suite ensuring play_on_chromecast delegates to session_play for Emby client entities."""
 
-    async def test_play_on_chromecast_delegates_to_session_play_for_jellyha_client(self):
-        """When target is a native JellyHA device media player, play_on_chromecast routes to session_play."""
+    async def test_play_on_chromecast_delegates_to_session_play_for_embyha_client(self):
+        """When target is a native EmbyHA device media player, play_on_chromecast routes to session_play."""
         mock_hass = MagicMock()
         registered_services = {}
 
@@ -24,8 +24,8 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_hass.services.has_service = MagicMock(return_value=False)
         mock_hass.services.async_register = mock_register
 
-        # Mock entity state for media_player.jellyha_device_living_room_tv
-        target_entity = "media_player.jellyha_device_living_room_tv"
+        # Mock entity state for media_player.embyha_device_living_room_tv
+        target_entity = "media_player.embyha_device_living_room_tv"
         mock_state = MagicMock()
         mock_state.state = "idle"
         mock_state.attributes = {
@@ -44,7 +44,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_coordinator.entry.data = {"user_id": "user_abc"}
         mock_coordinator.entry.runtime_data.session.data = [{"Id": "session_999", "DeviceId": "living_room_guid"}]
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator):
             await async_register_services(mock_hass)
 
             play_on_chromecast_func = registered_services["play_on_chromecast"]
@@ -79,7 +79,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_hass.services.has_service = MagicMock(return_value=False)
         mock_hass.services.async_register = mock_register
 
-        target_entity = "media_player.jellyha_device_samsung_sm_s911b"
+        target_entity = "media_player.embyha_device_samsung_sm_s911b"
         mock_state = MagicMock()
         mock_state.state = "idle"
         mock_state.attributes = {
@@ -96,7 +96,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_coordinator.entry.data = {"user_id": "user_abc"}
         mock_coordinator.entry.runtime_data.session.data = []
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator):
             await async_register_services(mock_hass)
 
             session_play_func = registered_services["session_play"]
@@ -110,7 +110,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(HomeAssistantError) as ctx:
                 await session_play_func(call)
 
-            self.assertIn("No active Jellyfin session found", str(ctx.exception))
+            self.assertIn("No active Emby session found", str(ctx.exception))
             self.assertIn("Make sure the device is on and the app is open on the device", str(ctx.exception))
 
     async def test_session_play_raises_when_command_rejected(self):
@@ -126,7 +126,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_hass.services.has_service = MagicMock(return_value=False)
         mock_hass.services.async_register = mock_register
 
-        target_entity = "media_player.jellyha_device_living_room_tv"
+        target_entity = "media_player.embyha_device_living_room_tv"
         mock_state = MagicMock()
         mock_state.state = "idle"
         mock_state.attributes = {
@@ -144,7 +144,7 @@ class TestPlayOnClientDelegation(unittest.IsolatedAsyncioTestCase):
         mock_coordinator.entry.data = {"user_id": "user_abc"}
         mock_coordinator.entry.runtime_data.session.data = [{"Id": "session_999", "DeviceId": "living_room_guid"}]
 
-        with patch("custom_components.jellyha.services._get_coordinator", return_value=mock_coordinator):
+        with patch("custom_components.embyha.services._get_coordinator", return_value=mock_coordinator):
             await async_register_services(mock_hass)
 
             session_play_func = registered_services["session_play"]

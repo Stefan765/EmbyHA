@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.color_extractor import extract_poster_palette
-from custom_components.jellyha.coordinator import JellyHASessionCoordinator
-from custom_components.jellyha.media_player import JellyHAUserMediaPlayer
+from custom_components.embyha.color_extractor import extract_poster_palette
+from custom_components.embyha.coordinator import EmbyHASessionCoordinator
+from custom_components.embyha.media_player import EmbyHAUserMediaPlayer
 
 try:
     from PIL import Image
@@ -77,7 +77,7 @@ class TestPosterPaletteExtractor(unittest.TestCase):
 
 
 class TestSessionPaletteEnrichment(unittest.IsolatedAsyncioTestCase):
-    """Verify JellyHASessionCoordinator caches and exposes poster palette on media_player."""
+    """Verify EmbyHASessionCoordinator caches and exposes poster palette on media_player."""
 
     async def test_session_palette_fetch_and_media_player_attributes(self):
         hass = MagicMock()
@@ -94,7 +94,7 @@ class TestSessionPaletteEnrichment(unittest.IsolatedAsyncioTestCase):
         api = MagicMock()
         api.get_image_bytes = AsyncMock(return_value=b"fake_img_bytes")
 
-        coord = JellyHASessionCoordinator(hass, entry, api, ws_client=None)
+        coord = EmbyHASessionCoordinator(hass, entry, api, ws_client=None)
         coord.async_set_updated_data = MagicMock()
         session = {
             "Id": "sess_1",
@@ -118,20 +118,20 @@ class TestSessionPaletteEnrichment(unittest.IsolatedAsyncioTestCase):
             "palette": [[235, 165, 50], [40, 120, 210]],
         }
         with patch(
-            "custom_components.jellyha.color_extractor.extract_poster_palette",
+            "custom_components.embyha.color_extractor.extract_poster_palette",
             return_value=fake_palette,
         ):
             await coord._async_fetch_poster_palette(
                 "0123456789abcdef0123456789abcdef", "tag1"
             )
 
-        self.assertEqual(session["jellyha_poster_rgb"], [235, 165, 50])
-        self.assertEqual(session["jellyha_poster_hex"], "#eba532")
-        self.assertEqual(session["jellyha_poster_palette"], [[235, 165, 50], [40, 120, 210]])
+        self.assertEqual(session["embyha_poster_rgb"], [235, 165, 50])
+        self.assertEqual(session["embyha_poster_hex"], "#eba532")
+        self.assertEqual(session["embyha_poster_palette"], [[235, 165, 50], [40, 120, 210]])
         coord.async_set_updated_data.assert_called_once()
 
         # Verify media_player exposes the attributes
-        player = JellyHAUserMediaPlayer(coord, entry, "user_1", "Alice", "JellyHA")
+        player = EmbyHAUserMediaPlayer(coord, entry, "user_1", "Alice", "EmbyHA")
         attrs = player.extra_state_attributes
         self.assertEqual(attrs["poster_dominant_rgb"], [235, 165, 50])
         self.assertEqual(attrs["poster_dominant_hex"], "#eba532")

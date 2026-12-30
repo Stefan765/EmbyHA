@@ -1,4 +1,4 @@
-"""Validation tests for Official JellyHA Home Assistant Blueprints."""
+"""Validation tests for Official EmbyHA Home Assistant Blueprints."""
 import glob
 import os
 import unittest
@@ -17,12 +17,12 @@ def _construct_input(loader, node):
 _BlueprintLoader.add_constructor("!input", _construct_input)
 
 
-class TestJellyHABlueprints(unittest.TestCase):
+class TestEmbyHABlueprints(unittest.TestCase):
     """Ensure every blueprint YAML parses cleanly and matches HA automation schema."""
 
     def test_all_blueprints_valid_schema(self):
         root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        blueprint_dir = os.path.join(root, "blueprints", "automation", "jellyha")
+        blueprint_dir = os.path.join(root, "blueprints", "automation", "embyha")
         files = sorted(glob.glob(os.path.join(blueprint_dir, "*.yaml")))
         self.assertGreaterEqual(len(files), 1, "Expected at least 1 active official blueprint")
 

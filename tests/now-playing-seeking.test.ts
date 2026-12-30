@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { JellyHANowPlayingCard } from '../src/cards/jellyha-now-playing-card';
-import { HomeAssistant, JellyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCard } from '../src/cards/embyha-now-playing-card';
+import { HomeAssistant, EmbyHANowPlayingCardConfig } from '../src/shared/types';
 
 describe('Now Playing Card - Seeking & Buffering States', () => {
     beforeEach(() => {
@@ -31,13 +31,13 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
     };
 
     it('renders normal pause button when playing', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.chromecast_ultra',
             idle_backdrop_cycle: true,
             show_controls: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Interstellar',
@@ -57,13 +57,13 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
     });
 
     it('shows spinning loading icon and stays on now playing when seek is initiated', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.chromecast_ultra',
             idle_backdrop_cycle: true,
             show_controls: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Interstellar',
@@ -104,13 +104,13 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
     });
 
     it('renders spinning loading icon when media_player state is buffering', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.chromecast_ultra',
             idle_backdrop_cycle: true,
             show_controls: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('buffering', {
             media_title: 'Interstellar',
@@ -130,13 +130,13 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
     });
 
     it('transitions to idle after seek timer expires if player remains idle', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.chromecast_ultra',
             idle_backdrop_cycle: false, // will render empty card
             show_controls: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = createMockHass('playing', {
             media_title: 'Interstellar',
@@ -164,14 +164,14 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
     });
 
     it('extracts item ID from signed proxy image URLs and proxy stream URLs', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
 
         // 1. Signed proxy image URL
         const stateWithProxyPic = {
             entity_id: 'media_player.chromecast_ultra',
             state: 'playing',
             attributes: {
-                entity_picture: '/api/jellyha/image/01KM6Z3F4HPQZ6QED9SJP1RWA9/d58157ce14eb00a9ec37cac99e1db7c9/Primary?authSig=eyJhbGciOiJIUzI1NiJ9',
+                entity_picture: '/api/embyha/image/01KM6Z3F4HPQZ6QED9SJP1RWA9/d58157ce14eb00a9ec37cac99e1db7c9/Primary?authSig=eyJhbGciOiJIUzI1NiJ9',
             },
         } as any;
         expect((card as any)._extractItemId(stateWithProxyPic)).toBe('d58157ce14eb00a9ec37cac99e1db7c9');
@@ -181,7 +181,7 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
             entity_id: 'media_player.chromecast_ultra',
             state: 'playing',
             attributes: {
-                entity_picture: 'https://homeassistant.local:8123/api/jellyha/image/01KM6Z3F4HPQZ6QED9SJP1RWA9/e1f09f35228c5c13f2aa5d82c0ce19ea/Primary?authSig=abc',
+                entity_picture: 'https://homeassistant.local:8123/api/embyha/image/01KM6Z3F4HPQZ6QED9SJP1RWA9/e1f09f35228c5c13f2aa5d82c0ce19ea/Primary?authSig=abc',
             },
         } as any;
         expect((card as any)._extractItemId(stateWithFullProxyPic)).toBe('e1f09f35228c5c13f2aa5d82c0ce19ea');
@@ -191,13 +191,13 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
             entity_id: 'media_player.chromecast_ultra',
             state: 'playing',
             attributes: {
-                media_content_id: 'http://10.10.10.136:8123/api/jellyha/stream/01KM6Z3F4HPQZ6QED9SJP1RWA9/a7c3941dfa924bce813098319f379124',
+                media_content_id: 'http://10.10.10.136:8123/api/embyha/stream/01KM6Z3F4HPQZ6QED9SJP1RWA9/a7c3941dfa924bce813098319f379124',
             },
         } as any;
         expect((card as any)._extractItemId(stateWithProxyStream)).toBe('a7c3941dfa924bce813098319f379124');
 
-        // 4. Direct Jellyfin URLs (backward compatibility)
-        const stateWithDirectJellyfin = {
+        // 4. Direct Emby URLs (backward compatibility)
+        const stateWithDirectEmby = {
             entity_id: 'media_player.chromecast_ultra',
             state: 'playing',
             attributes: {
@@ -205,7 +205,7 @@ describe('Now Playing Card - Seeking & Buffering States', () => {
                 entity_picture: 'http://10.10.10.112:8096/Items/bf107293acde89201948172938471928/Images/Primary',
             },
         } as any;
-        expect((card as any)._extractItemId(stateWithDirectJellyfin)).toBe('bf107293acde89201948172938471928');
+        expect((card as any)._extractItemId(stateWithDirectEmby)).toBe('bf107293acde89201948172938471928');
     });
 });
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { resolveVolumeState, stepVolume, setVolumeLevel, toggleMute } from '../src/shared/power-volume-helpers';
-import { HomeAssistant, JellyHANowPlayingCardConfig } from '../src/shared/types';
-import { JellyHANowPlayingCard } from '../src/cards/jellyha-now-playing-card';
+import { HomeAssistant, EmbyHANowPlayingCardConfig } from '../src/shared/types';
+import { EmbyHANowPlayingCard } from '../src/cards/embyha-now-playing-card';
 
 describe('Option 1 Volume Controls Logic', () => {
     beforeEach(() => {
@@ -82,12 +82,12 @@ describe('Option 1 Volume Controls Logic', () => {
     });
 
     it('updates volume when changed externally after stepping volume', async () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.soundbar',
             show_volume: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const initialHass = {
             states: {
@@ -135,12 +135,12 @@ describe('Option 1 Volume Controls Logic', () => {
     });
 
     it('updates volume when changed externally after dragging volume slider', async () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.soundbar',
             show_volume: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const initialHass = {
             states: {
@@ -197,12 +197,12 @@ describe('Option 1 Volume Controls Logic', () => {
     });
 
     it('clears optimistic volume after expiry timeout', async () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.soundbar',
             show_volume: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         const initialHass = {
             states: {
@@ -234,12 +234,12 @@ describe('Option 1 Volume Controls Logic', () => {
     });
 
     it('applies fast slide transition when idle and disables it during dragging', () => {
-        const card = new JellyHANowPlayingCard();
+        const card = new EmbyHANowPlayingCard();
         card.setConfig({
-            type: 'custom:jellyha-now-playing-card',
+            type: 'custom:embyha-now-playing-card',
             entity: 'media_player.soundbar',
             show_volume: true,
-        } as JellyHANowPlayingCardConfig);
+        } as EmbyHANowPlayingCardConfig);
 
         card.hass = {
             states: {

@@ -6,8 +6,8 @@ import tests.ha_mock
 from homeassistant.core import Context, HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.services import async_register_services
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.services import async_register_services
 
 
 class TestServicesSecurity(unittest.IsolatedAsyncioTestCase):

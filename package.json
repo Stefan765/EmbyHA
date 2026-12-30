@@ -1,33 +1,33 @@
 {
-    "name": "jellyha",
-    "version": "1.9.0",
-    "description": "Jellyfin Custom Integration for Home Assistant",
-    "main": "custom_components/jellyha/www/jellyha-cards.js",
-    "type": "module",
-    "scripts": {
-        "build": "vite build",
-        "dev": "vite build --watch",
-        "lint": "eslint src --ext .ts",
-        "test": "vitest",
-        "security-check": "python scripts/security_check.py && npx vitest run tests/safe-url.test.ts"
-    },
-    "keywords": [
-        "home-assistant",
-        "lovelace",
-        "jellyfin",
-        "hacs"
-    ],
-    "author": "zupancicmarko",
-    "license": "MIT",
-    "devDependencies": {
-        "@types/node": "^20.10.0",
-        "eslint": "^8.55.0",
-        "typescript": "^5.3.0",
-        "vite": "^5.0.0",
-        "vitest": "^1.0.0"
-    },
-    "dependencies": {
-        "hls.js": "^1.7.3",
-        "lit": "^3.1.0"
-    }
+  "name": "embyha",
+  "version": "1.0.0",
+  "description": "Emby Custom Integration for Home Assistant",
+  "main": "custom_components/embyha/www/embyha-cards.js",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest",
+    "security-check": "python scripts/security_check.py && npx vitest run tests/safe-url.test.ts"
+  },
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "emby",
+    "hacs"
+  ],
+  "author": "zupancicmarko",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "eslint": "^8.55.0",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.3",
+    "lit": "^3.1.0"
+  }
 }

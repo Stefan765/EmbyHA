@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { JellyHALibraryCardConfig } from '../src/shared/types';
+import { EmbyHALibraryCardConfig } from '../src/shared/types';
 import { localize } from '../src/shared/localize';
 
 describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
-    it('accepts layout: featured in JellyHALibraryCardConfig', () => {
-        const config: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+    it('accepts layout: featured in EmbyHALibraryCardConfig', () => {
+        const config: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             layout: 'featured',
             items_per_page: 4,
         };
@@ -69,7 +69,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('calculates effective items per page strictly from columns and rows for featured layout', () => {
-        const getEffectiveItemsPerPage = (config: JellyHALibraryCardConfig, fallback: number = 3): number => {
+        const getEffectiveItemsPerPage = (config: EmbyHALibraryCardConfig, fallback: number = 3): number => {
             if (config.layout === 'featured') {
                 const sideColumns = Math.max(1, config.columns || 1);
                 const sideRows = Math.max(2, Math.min(3, config.rows || 3));
@@ -79,32 +79,32 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
         };
 
         // Default or columns: 1, default rows 3 -> 1 hero + 3 side = 4
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured' })).toBe(4);
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 1 })).toBe(4);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured' })).toBe(4);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 1 })).toBe(4);
 
         // columns: 2, default rows 3 -> 1 hero + 6 side = 7
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 2 })).toBe(7);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 2 })).toBe(7);
 
         // columns: 3, default rows 3 -> 1 hero + 9 side = 10
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 3 })).toBe(10);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 3 })).toBe(10);
 
         // columns: 4, default rows 3 -> 1 hero + 12 side = 13
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 4 })).toBe(13);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 4 })).toBe(13);
 
         // Configurable rows: 2
         // columns: 1, rows: 2 -> 1 hero + 2 side = 3
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 1, rows: 2 })).toBe(3);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 1, rows: 2 })).toBe(3);
         // columns: 2, rows: 2 -> 1 hero + 4 side = 5
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 2, rows: 2 })).toBe(5);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 2, rows: 2 })).toBe(5);
         // columns: 3, rows: 2 -> 1 hero + 6 side = 7
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 3, rows: 2 })).toBe(7);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 3, rows: 2 })).toBe(7);
 
         // items_per_page in config is completely ignored in featured layout
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 2, items_per_page: 9 })).toBe(7);
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'featured', columns: 2, rows: 2, items_per_page: 9 })).toBe(5);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 2, items_per_page: 9 })).toBe(7);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'featured', columns: 2, rows: 2, items_per_page: 9 })).toBe(5);
 
         // Grid layout untouched
-        expect(getEffectiveItemsPerPage({ type: 'custom:jellyha-library-card', entity: 'x', layout: 'grid', items_per_page: 10 })).toBe(10);
+        expect(getEffectiveItemsPerPage({ type: 'custom:embyha-library-card', entity: 'x', layout: 'grid', items_per_page: 10 })).toBe(10);
     });
 
     it('has localization entries for editor.featured_columns_helper, editor.featured_rows, and editor.featured_rows_helper across all languages', () => {
@@ -124,17 +124,17 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
         }
     });
 
-    it('accepts show_card_backdrop and featured_queue_backdrop options in JellyHALibraryCardConfig', () => {
-        const configWithBackdrop: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+    it('accepts show_card_backdrop and featured_queue_backdrop options in EmbyHALibraryCardConfig', () => {
+        const configWithBackdrop: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             layout: 'featured',
             show_card_backdrop: true,
             featured_queue_backdrop: true,
         };
-        const configWithoutBackdrop: JellyHALibraryCardConfig = {
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+        const configWithoutBackdrop: EmbyHALibraryCardConfig = {
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             layout: 'featured',
             show_card_backdrop: false,
             featured_queue_backdrop: false,
@@ -172,7 +172,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('suppresses title when show_title is false in featured hero and queue', () => {
-        const shouldRenderTitle = (config: Partial<JellyHALibraryCardConfig>) => {
+        const shouldRenderTitle = (config: Partial<EmbyHALibraryCardConfig>) => {
             return config.show_title !== false;
         };
 
@@ -182,7 +182,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('correctly handles show_card_backdrop precedence over featured_queue_backdrop', () => {
-        const resolveBackdrop = (config: JellyHALibraryCardConfig) => {
+        const resolveBackdrop = (config: EmbyHALibraryCardConfig) => {
             return config.show_card_backdrop !== undefined
                 ? config.show_card_backdrop !== false
                 : config.featured_queue_backdrop !== false;
@@ -195,7 +195,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('correctly builds metadata text parts with date_added placed after runtime', () => {
-        const buildMetaTextParts = (config: Partial<JellyHALibraryCardConfig>, item: { year?: number; runtime_minutes?: number; date_added?: string }) => {
+        const buildMetaTextParts = (config: Partial<EmbyHALibraryCardConfig>, item: { year?: number; runtime_minutes?: number; date_added?: string }) => {
             const showYear = config.show_year !== false;
             const showRuntime = config.show_runtime !== false;
             const showDateAdded = config.show_date_added === true;
@@ -233,7 +233,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('detects cramped queue card layout when columns >= 3 or cramped class is present', () => {
-        const checkIsCramped = (config: Partial<JellyHALibraryCardConfig>, hasCrampedClass: boolean = false) => {
+        const checkIsCramped = (config: Partial<EmbyHALibraryCardConfig>, hasCrampedClass: boolean = false) => {
             return (config.columns || 1) >= 3 || hasCrampedClass;
         };
 
@@ -246,7 +246,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
 
     it('builds queue badges allowing up to 3 badges (media, new, watched) simultaneously', () => {
         const buildQueueBadges = (
-            config: Partial<JellyHALibraryCardConfig>,
+            config: Partial<EmbyHALibraryCardConfig>,
             item: { type: string; is_played?: boolean; season?: number; episode?: number },
             isNew: boolean
         ) => {
@@ -281,7 +281,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures featured-queue badges are pinned to top right and title/subtitle are tightly grouped', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // featured-queue-title should wrap and not have white-space: nowrap or padding-right: 76px
@@ -304,7 +304,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures featured queue poster is refined to 68x102px and supports configurable rows styles', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Poster 68x102px sizing
@@ -320,7 +320,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list metadata matches Featured layout styling with inline badges, dot, and rating pill', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // .list-metadata flex with 6px 8px gap
@@ -344,7 +344,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures sharedMetaRowStyles provides centralized 22px height, optical alignment, and vertical centering for rating and genre pills', async () => {
-        const { sharedMetaRowStyles } = await import('../src/styles/jellyha-shared-styles');
+        const { sharedMetaRowStyles } = await import('../src/styles/embyha-shared-styles');
         const cssText = sharedMetaRowStyles.cssText;
 
         // Container styles
@@ -373,8 +373,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures _renderListItem renders two rows with date added after runtime and rating followed by genres', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_media_type_badge: true,
             show_year: true,
@@ -427,8 +427,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures _renderListItem renders subtitle and episode badge for TV episodes', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_media_type_badge: true,
             show_title: true,
@@ -457,7 +457,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures Grid layout supports Show Card Backdrop styling', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item:not(.featured-queue-item):not(.list-item).has-backdrop');
@@ -467,7 +467,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures List layout supports Show Card Backdrop styling and 76px poster', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.list-item.has-backdrop');
@@ -477,8 +477,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures _renderListItem renders backdrop when show_card_backdrop is enabled', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_card_backdrop: true,
             show_title: true,
@@ -503,8 +503,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures _renderMediaItem for carousel and grid does not render backdrops', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_card_backdrop: true,
             show_title: true,
@@ -526,7 +526,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures featured queue title turns primary color on hover even with backdrop', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.featured-queue-item.has-backdrop:hover .featured-queue-title');
@@ -534,7 +534,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list card moves right on hover and suppresses poster border enhancement', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.list-item.has-backdrop:hover');
@@ -544,7 +544,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list card has fixed 136px height and description line clamp with three dots', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.list-item');
@@ -557,7 +557,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list card retains border, border-radius, and padding even without backdrop', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.list-item');
@@ -567,8 +567,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures _renderListItem adds has-subtitle class when subtitle is present', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_card_backdrop: true,
             show_title: true,
@@ -595,7 +595,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures whole card has click effect on active/press and poster does not scale', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item:active');
@@ -607,8 +607,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures mouse press handlers add and remove active-press class', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = { show_title: true } as any;
         mediaElem.item = { id: 'item-1', name: 'Movie' } as any;
 
@@ -635,8 +635,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list layout places new and watched badges in list-badges after media badge', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_media_type_badge: true,
             show_watched_status: true,
@@ -676,8 +676,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list layout places watched checkmark after media badge', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
             show_media_type_badge: true,
             show_watched_status: true,
@@ -707,7 +707,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures cardStyles defines list-badges and inline badges styling', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.list-badges');
@@ -716,22 +716,22 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list layout styles prevent horizontal overflow and allow dynamic shrinking', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('overflow-x: hidden');
         expect(cssText).toContain('grid-template-columns: repeat(var(--jf-list-columns, 1), minmax(0, 1fr))');
-        expect(cssText).toContain('.list jellyha-media-item');
+        expect(cssText).toContain('.list embyha-media-item');
         expect(cssText).toContain('.media-item.list-item');
         expect(cssText).toContain('min-width: 0');
     });
 
     it('ensures dynamic list column calculation wraps down when container is narrow', async () => {
-        const { JellyHALibraryCard } = await import('../src/cards/jellyha-library-card');
-        const card = new JellyHALibraryCard();
+        const { EmbyHALibraryCard } = await import('../src/cards/embyha-library-card');
+        const card = new EmbyHALibraryCard();
         card.setConfig({
-            type: 'custom:jellyha-library-card',
-            entity: 'sensor.jellyha_library',
+            type: 'custom:embyha-library-card',
+            entity: 'sensor.embyha_library',
             layout: 'list',
             columns: 2,
         });
@@ -750,16 +750,16 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures carousel and grid items do not shrink into thin slivers and list pills do not wrap', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Carousel items must be flex: 0 0 auto
-        expect(cssText).toContain('.carousel jellyha-media-item');
+        expect(cssText).toContain('.carousel embyha-media-item');
         expect(cssText).toContain('flex: 0 0 auto');
 
         // Grid items must have width: auto / min-width: 140px in horizontal
-        expect(cssText).toContain('.grid jellyha-media-item');
-        expect(cssText).toContain('.grid.horizontal jellyha-media-item');
+        expect(cssText).toContain('.grid embyha-media-item');
+        expect(cssText).toContain('.grid.horizontal embyha-media-item');
         expect(cssText).toContain('min-width: 140px');
 
         // List pills must be nowrap to avoid 3rd row pushing description into border
@@ -775,10 +775,10 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('renders description on list and featured-queue items when enabled and hides when disabled', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
-            entity: 'sensor.jellyha_library',
+            entity: 'sensor.embyha_library',
             show_description_on_hover: true,
         };
         mediaElem.item = {
@@ -797,7 +797,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
 
         // When show_description_on_hover is false, list-description is not rendered
         mediaElem.config = {
-            entity: 'sensor.jellyha_library',
+            entity: 'sensor.embyha_library',
             show_description_on_hover: false,
         };
         template = (mediaElem as any)._renderListItem();
@@ -806,7 +806,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures list and featured-queue card hover and active click effects are configured on card not poster', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Whole card active click effect
@@ -819,10 +819,10 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('renders rating with rating-pill style and runtime with genre-pill style without clock icon on poster', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaElem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaElem = new EmbyHAMediaItem();
         mediaElem.config = {
-            entity: 'sensor.jellyha_library',
+            entity: 'sensor.embyha_library',
             show_ratings: true,
             show_runtime: true,
         };
@@ -850,7 +850,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures poster rating and runtime badge styles are centralized in sharedMetaRowStyles', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // .rating and .runtime on poster should define position and transition only
@@ -860,13 +860,13 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
         expect(cssText).toContain('.runtime');
         expect(cssText).toContain('left: 6px');
 
-        // Redundant duplicate .rating-pill in jellyha-library-styles should be removed (only sharedMetaRowStyles defines it)
+        // Redundant duplicate .rating-pill in embyha-library-styles should be removed (only sharedMetaRowStyles defines it)
         const ratingPillOccurrences = (cssText.match(/\.rating-pill\s*\{/g) || []).length;
         expect(ratingPillOccurrences).toBe(1);
     });
 
     it('ensures smaller posters in list and featured side cards have no border while hero poster retains border', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Big hero poster retains its border
@@ -880,7 +880,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures smaller cards backdrop scrim matches now playing screensaver blackness and has subtle blur', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Scrim blackness starts at 0.35 instead of opaque 0.88
@@ -895,7 +895,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures metadata and description font size is 11px for Featured and List layout', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         // Metadata text (year, runtime, created date, separator dot) must be 11px
@@ -913,7 +913,7 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures featured hero poster card has glowing theme border when playing', async () => {
-        const { cardStyles } = await import('../src/styles/jellyha-library-styles');
+        const { cardStyles } = await import('../src/styles/embyha-library-styles');
         const cssText = cardStyles.cssText;
 
         expect(cssText).toContain('.media-item.featured-hero.playing .poster-inner');
@@ -923,8 +923,8 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('ensures runtime is suppressed on media items when media_type is series and tv_content is series', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
-        const mediaItem = new JellyHAMediaItem();
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
+        const mediaItem = new EmbyHAMediaItem();
 
         // 1. media_type = 'series', tv_content = 'series' -> false
         mediaItem.config = { show_runtime: true, media_type: 'series', tv_content: 'series' } as any;
@@ -944,9 +944,9 @@ describe('Featured Layout (Concept 1 Spotlight Hero)', () => {
     });
 
     it('hides featured hero scrim and metadata on the big poster when media is playing', async () => {
-        const { JellyHAMediaItem } = await import('../src/components/jellyha-media-item');
+        const { EmbyHAMediaItem } = await import('../src/components/embyha-media-item');
         const { html } = await import('lit');
-        const mediaItem = new JellyHAMediaItem();
+        const mediaItem = new EmbyHAMediaItem();
         mediaItem.item = {
             id: 'item-1',
             name: 'Fall 2: Deadpoint',

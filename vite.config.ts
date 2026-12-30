@@ -7,16 +7,16 @@ const __dirname = dirname(__filename);
 
 export default defineConfig({
     build: {
-        outDir: 'custom_components/jellyha/www',
+        outDir: 'custom_components/embyha/www',
         lib: {
             entry: resolve(__dirname, 'src/index.ts'),
-            name: 'JellyHA',
-            fileName: 'jellyha',
+            name: 'EmbyHA',
+            fileName: 'embyha',
             formats: ['es'],
         },
         rollupOptions: {
             output: {
-                entryFileNames: 'jellyha-cards.js',
+                entryFileNames: 'embyha-cards.js',
             },
         },
         target: 'es2021',

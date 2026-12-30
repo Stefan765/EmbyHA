@@ -1,4 +1,4 @@
-"""Tests for automatic re-signing of expired/stale JellyHA proxy image URLs."""
+"""Tests for automatic re-signing of expired/stale EmbyHA proxy image URLs."""
 from __future__ import annotations
 
 import base64
@@ -13,8 +13,8 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.coordinator import (
-    JellyHALibraryCoordinator,
+from custom_components.embyha.coordinator import (
+    EmbyHALibraryCoordinator,
     _is_signed_url_stale,
     _resign_image_url,
 )
@@ -34,7 +34,7 @@ class TestUrlResign(unittest.TestCase):
         near_expiry_tok = _make_jwt(time.time() + 1800)  # < 1h buffer
         expired_tok = _make_jwt(time.time() - 3600)
 
-        base = "/api/jellyha/image/entry1/item1/Primary?tag=abc"
+        base = "/api/embyha/image/entry1/item1/Primary?tag=abc"
         self.assertFalse(_is_signed_url_stale(f"{base}&authSig={fresh_tok}"))
         self.assertTrue(_is_signed_url_stale(f"{base}&authSig={near_expiry_tok}"))
         self.assertTrue(_is_signed_url_stale(f"{base}&authSig={expired_tok}"))
@@ -44,21 +44,21 @@ class TestUrlResign(unittest.TestCase):
     def test_resign_image_url_strips_old_sig_and_preserves_tag(self):
         hass = MagicMock()
         expired_tok = _make_jwt(time.time() - 100)
-        old_url = f"/api/jellyha/image/entry1/item1/Primary?tag=abc123&authSig={expired_tok}"
+        old_url = f"/api/embyha/image/entry1/item1/Primary?tag=abc123&authSig={expired_tok}"
 
-        with patch("custom_components.jellyha.coordinator._sign_path") as mock_sign:
-            mock_sign.return_value = "/api/jellyha/image/entry1/item1/Primary?tag=abc123&authSig=NEW"
+        with patch("custom_components.embyha.coordinator._sign_path") as mock_sign:
+            mock_sign.return_value = "/api/embyha/image/entry1/item1/Primary?tag=abc123&authSig=NEW"
             new_url = _resign_image_url(hass, old_url, timedelta(hours=26))
 
-        self.assertEqual(new_url, "/api/jellyha/image/entry1/item1/Primary?tag=abc123&authSig=NEW")
+        self.assertEqual(new_url, "/api/embyha/image/entry1/item1/Primary?tag=abc123&authSig=NEW")
         mock_sign.assert_called_once_with(
             hass,
-            "/api/jellyha/image/entry1/item1/Primary?tag=abc123",
+            "/api/embyha/image/entry1/item1/Primary?tag=abc123",
             timedelta(hours=26),
         )
 
     def test_coordinator_ensure_fresh_image_urls_resigns_expired_and_skips_fresh(self):
-        coord = object.__new__(JellyHALibraryCoordinator)
+        coord = object.__new__(EmbyHALibraryCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
         coord.entry.entry_id = "entry1"
@@ -70,9 +70,9 @@ class TestUrlResign(unittest.TestCase):
 
         fresh_tok = _make_jwt(time.time() + 12 * 3600)
         fresh_items = [
-            {"id": "1", "poster_url": f"/api/jellyha/image/entry1/1/Primary?tag=t1&authSig={fresh_tok}"}
+            {"id": "1", "poster_url": f"/api/embyha/image/entry1/1/Primary?tag=t1&authSig={fresh_tok}"}
         ]
-        with patch("custom_components.jellyha.coordinator._sign_path") as mock_sign:
+        with patch("custom_components.embyha.coordinator._sign_path") as mock_sign:
             coord.ensure_fresh_image_urls(fresh_items)
             mock_sign.assert_not_called()
 
@@ -80,11 +80,11 @@ class TestUrlResign(unittest.TestCase):
         stale_items = [
             {
                 "id": "1",
-                "poster_url": f"/api/jellyha/image/entry1/1/Primary?tag=t1&authSig={expired_tok}",
-                "backdrop_url": f"/api/jellyha/image/entry1/1/Backdrop?tag=b1&authSig={expired_tok}",
+                "poster_url": f"/api/embyha/image/entry1/1/Primary?tag=t1&authSig={expired_tok}",
+                "backdrop_url": f"/api/embyha/image/entry1/1/Backdrop?tag=b1&authSig={expired_tok}",
             }
         ]
-        with patch("custom_components.jellyha.coordinator._sign_path", side_effect=lambda h, p, e: f"{p}&authSig=FRESH"):
+        with patch("custom_components.embyha.coordinator._sign_path", side_effect=lambda h, p, e: f"{p}&authSig=FRESH"):
             coord.ensure_fresh_image_urls(stale_items)
 
         self.assertTrue(stale_items[0]["poster_url"].endswith("&authSig=FRESH"))

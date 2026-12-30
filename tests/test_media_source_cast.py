@@ -1,4 +1,4 @@
-"""Tests for Google Cast codec-aware transcoding via JellyHA MediaSource (Issue #78)."""
+"""Tests for Google Cast codec-aware transcoding via EmbyHA MediaSource (Issue #78)."""
 import os
 import sys
 import unittest
@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import tests.ha_mock  # noqa: F401
 
-from custom_components.jellyha.api import JellyfinApiClient
-from custom_components.jellyha.const import DOMAIN
-from custom_components.jellyha.hls_manager import HlsSessionManager
-from custom_components.jellyha.media_source import JellyHAMediaSource
-from custom_components.jellyha.media_strategy import MediaStrategy, is_cast_media_player
+from custom_components.embyha.api import EmbyApiClient
+from custom_components.embyha.const import DOMAIN
+from custom_components.embyha.hls_manager import HlsSessionManager
+from custom_components.embyha.media_source import EmbyHAMediaSource
+from custom_components.embyha.media_strategy import MediaStrategy, is_cast_media_player
 
 
 MOVIE_ID = "71bc8b3e598d0e79e42a7057d43cfdf9"
@@ -30,7 +30,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
 
         self.hass.async_add_executor_job = AsyncMock(side_effect=_run_in_executor)
 
-        self.api = JellyfinApiClient(
+        self.api = EmbyApiClient(
             server_url="http://192.168.1.253:8096",
             api_key="super_secret_key",
             session=MagicMock(),
@@ -43,7 +43,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
         self.entry.runtime_data.library._api = self.api
         self.hass.config_entries.async_get_entry = MagicMock(return_value=self.entry)
 
-        self.source = JellyHAMediaSource(self.hass)
+        self.source = EmbyHAMediaSource(self.hass)
 
     def _make_item_request(self, target_media_player=None):
         item = MagicMock()
@@ -92,7 +92,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result.mime_type, "application/vnd.apple.mpegurl")
-        self.assertTrue(result.url.startswith("/api/jellyha/hls/"))
+        self.assertTrue(result.url.startswith("/api/embyha/hls/"))
         self.assertIn("master.m3u8", result.url)
         self.assertIn("Height=720", result.url)
         self.assertIn("VideoCodec=h264", result.url)
@@ -131,7 +131,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result.mime_type, "video/mp4")
-        self.assertTrue(result.url.startswith("/api/jellyha/stream/"))
+        self.assertTrue(result.url.startswith("/api/embyha/stream/"))
         self.assertIn("authSig=", result.url)
         self.assertNotIn("super_secret_key", result.url)
 
@@ -166,7 +166,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result.mime_type, "application/vnd.apple.mpegurl")
-        self.assertTrue(result.url.startswith("/api/jellyha/hls/"))
+        self.assertTrue(result.url.startswith("/api/embyha/hls/"))
         self.assertIn("MaxHeight=1080", result.url)
         self.assertIn("VideoCodec=h264", result.url)
 
@@ -197,7 +197,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
 
         mock_discover.assert_not_called()
         self.assertEqual(result.mime_type, "video/mp4")
-        self.assertTrue(result.url.startswith("/api/jellyha/stream/"))
+        self.assertTrue(result.url.startswith("/api/embyha/stream/"))
         self.assertIn("authSig=", result.url)
 
     async def test_cast_strategy_exception_falls_back_to_direct_stream(self):
@@ -218,7 +218,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
         with (
             patch("homeassistant.helpers.entity_registry.async_get", return_value=mock_reg),
             patch(
-                "custom_components.jellyha.media_source.async_resolve_cast_playback",
+                "custom_components.embyha.media_source.async_resolve_cast_playback",
                 new=AsyncMock(side_effect=RuntimeError("boom")),
             ),
         ):
@@ -227,7 +227,7 @@ class TestMediaSourceCastTranscoding(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result.mime_type, "video/mp4")
-        self.assertTrue(result.url.startswith("/api/jellyha/stream/"))
+        self.assertTrue(result.url.startswith("/api/embyha/stream/"))
 
     def test_analyze_media_falls_back_to_media_sources_streams(self):
         """analyze_media reads MediaSources[0].MediaStreams when top-level MediaStreams is absent."""

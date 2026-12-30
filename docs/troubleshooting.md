@@ -1,12 +1,12 @@
 # Troubleshooting & FAQ
 
-Common troubleshooting steps and solutions for JellyHA integration and dashboard cards.
+Common troubleshooting steps and solutions for EmbyHA integration and dashboard cards.
 
 ---
 
 ## Dashboard Card Issues
 
-### Error: "Custom element doesn't exist: jellyha-library-card"
+### Error: "Custom element doesn't exist: embyha-library-card"
 
 This error indicates that the frontend JavaScript card bundle was not yet loaded or cached by your browser.
 
@@ -16,18 +16,18 @@ This error indicates that the frontend JavaScript card bundle was not yet loaded
    - Force reload your browser using `Ctrl + F5` (Windows/Linux) or `Cmd + Shift + R` (macOS).
    - Test in a Private / Incognito window or the Home Assistant mobile companion app.
 3. **Re-download Integration:**
-   - If installed via Marketplace *(formerly HACS)*: Go to **Settings -> Marketplace -> JellyHA** -> three dots -> **Redownload**.
+   - If installed via Marketplace *(formerly HACS)*: Go to **Settings -> Marketplace -> EmbyHA** -> three dots -> **Redownload**.
    - Restart Home Assistant after redownloading.
 
 ---
 
 ### Duplicate Cards Shown in "Add to dashboard" Picker
 
-If you see duplicate entries for **JellyHA Library** or **JellyHA Now Playing** when adding a card:
+If you see duplicate entries for **EmbyHA Library** or **EmbyHA Now Playing** when adding a card:
 
-1. JellyHA automatically registers cards globally via Home Assistant's backend.
+1. EmbyHA automatically registers cards globally via Home Assistant's backend.
 2. Navigate to **Settings → Dashboards → Resources** (click the three-dot menu in the upper right).
-3. If `/jellyha/jellyha-cards.js` is listed there from a previous manual configuration, **delete** it.
+3. If `/embyha/embyha-cards.js` is listed there from a previous manual configuration, **delete** it.
 4. Hard-refresh your browser (`Ctrl + F5` or `Cmd + Shift + R`).
 
 ---
@@ -39,7 +39,7 @@ If the card renders but displays no items:
 1. **Check Active Card Filters:**
    - In the card editor, check if **Filter Favorites** or **Filter Unwatched** are enabled when all items in your library are already watched or not marked as favorites.
 2. **Verify Library Sensor:**
-   - Go to **Developer Tools -> States** and inspect `sensor.jellyha_library`.
+   - Go to **Developer Tools -> States** and inspect `sensor.embyha_library`.
    - Ensure the sensor state is greater than 0 and attributes (such as `entry_id` and item counts) are populated.
 3. **Check Browser Console:**
    - Press `F12` in your browser and check the **Console** tab for any authentication or network errors.
@@ -50,8 +50,8 @@ If the card renders but displays no items:
 
 ### Remote Control Not Responding on Android Mobile
 
-- The official Jellyfin for Android app defaults to the native ExoPlayer ("Integrated player"), which only sends playback reports to the server and does not listen for remote commands.
-- Open the Jellyfin app on your device, navigate to **Settings -> Client Settings -> Video player type**, and switch it to **Web player**.
+- The official Emby for Android app defaults to the native ExoPlayer ("Integrated player"), which only sends playback reports to the server and does not listen for remote commands.
+- Open the Emby app on your device, navigate to **Settings -> Client Settings -> Video player type**, and switch it to **Web player**.
 - Web player mode connects over WebSocket and enables full play, pause, rewind, and seek transport control from Home Assistant.
 
 ---
@@ -92,29 +92,29 @@ If the **Media** entry does not appear in the Home Assistant sidebar:
 
 ### Live TV Channels Not Showing in Media Browser or Entities
 
-If Live TV channels do not appear in the Media Browser or under `sensor.jellyha_live_tv_channels`:
+If Live TV channels do not appear in the Media Browser or under `sensor.embyha_live_tv_channels`:
 
 1. **Enable Live TV in Integration Options:**
-   - Go to **Settings -> Devices & Services -> Jellyfin (JellyHA)**.
+   - Go to **Settings -> Devices & Services -> Emby (EmbyHA)**.
    - Click **Configure** / **Options**.
    - Check **Enable Live TV** and submit.
    - Live TV is disabled by default to prevent unnecessary API polling for setups without live TV tuners or M3U/IPTV sources.
 2. **Verify Server Live TV Access:**
-   - Ensure your Jellyfin user account has permissions enabled to view Live TV in Jellyfin Dashboard -> Users -> Permissions -> *Enable access to Live TV*.
+   - Ensure your Emby user account has permissions enabled to view Live TV in Emby Dashboard -> Users -> Permissions -> *Enable access to Live TV*.
 
 ---
 
-### "Unknown entity: sensor.jellyha_now_playing_<user>"
+### "Unknown entity: sensor.embyha_now_playing_<user>"
 
 If your existing dashboard cards show an error for the legacy now playing sensor:
 
-- Legacy `sensor.jellyha_now_playing_<user>` entities have been deprecated in favor of native `media_player.jellyha_<user>` entities.
-- In your `custom:jellyha-now-playing-card` or dashboard configuration, simply update:
+- Legacy `sensor.embyha_now_playing_<user>` entities have been deprecated in favor of native `media_player.embyha_<user>` entities.
+- In your `custom:embyha-now-playing-card` or dashboard configuration, simply update:
   ```yaml
   # Old:
-  entity: sensor.jellyha_now_playing_admin
+  entity: sensor.embyha_now_playing_admin
   # New:
-  entity: media_player.jellyha_admin
+  entity: media_player.embyha_admin
   ```
 - All visual badges, artwork, ratings, scrub bars, and transport controls are 100% identical and fully supported.
 
@@ -123,14 +123,14 @@ If your existing dashboard cards show an error for the legacy now playing sensor
 ### "Connection lost" on Startup
 
 - Usually caused by conflicting older integration versions or duplicate WebSocket subscriptions.
-- Ensure you are running the latest JellyHA release and restart Home Assistant.
+- Ensure you are running the latest EmbyHA release and restart Home Assistant.
 
 ---
 
 ### Non-Administrator Accounts vs API Key Authentication
 
-- **Non-Admin Accounts**: Non-administrator user accounts can log in with their username and password directly. Because Jellyfin restricts full server user enumeration (`GET /Users`) strictly to administrators, JellyHA automatically detects non-admin credentials, binds to the authenticated user account, and loads their accessible libraries without prompting for a user selection dropdown.
-- **Admin Accounts & API Keys**: When logging in with an administrator account or generating an API key in the Jellyfin Dashboard (**Administration → Dashboard → Advanced → API Keys**), JellyHA is granted server-wide access and allows selecting any managed user on the server to monitor.
+- **Non-Admin Accounts**: Non-administrator user accounts can log in with their username and password directly. Because Emby restricts full server user enumeration (`GET /Users`) strictly to administrators, EmbyHA automatically detects non-admin credentials, binds to the authenticated user account, and loads their accessible libraries without prompting for a user selection dropdown.
+- **Admin Accounts & API Keys**: When logging in with an administrator account or generating an API key in the Emby Dashboard (**Administration → Dashboard → Advanced → API Keys**), EmbyHA is granted server-wide access and allows selecting any managed user on the server to monitor.
 
 ---
 
@@ -139,10 +139,10 @@ If your existing dashboard cards show an error for the legacy now playing sensor
 If casting media to a Chromecast (or Chromecast Ultra) displays the media title and poster/backdrop on the TV screen but video or audio never starts:
 
 1. **Audio Codec & Channels (5.1 AAC vs Stereo)**:
-   - Google Cast hardware decoders natively support AAC in **stereo (2.0 channels)**. Multi-channel AAC (5.1 or 7.1) causes the Chromecast media player to fail initialization. JellyHA automatically transcodes multi-channel streams down to stereo AAC when targeting Cast devices.
+   - Google Cast hardware decoders natively support AAC in **stereo (2.0 channels)**. Multi-channel AAC (5.1 or 7.1) causes the Chromecast media player to fail initialization. EmbyHA automatically transcodes multi-channel streams down to stereo AAC when targeting Cast devices.
 2. **Local Network Reachability**:
-   - The Chromecast device must have direct network reachability to your Jellyfin server's IP and port (e.g. `http://192.168.1.50:8096`).
-   - If Home Assistant, Jellyfin, and the Chromecast reside on different VLANs or subnets, verify that mDNS reflection and cross-subnet routing permit the Chromecast to communicate directly with the Jellyfin host.
+   - The Chromecast device must have direct network reachability to your Emby server's IP and port (e.g. `http://192.168.1.50:8096`).
+   - If Home Assistant, Emby, and the Chromecast reside on different VLANs or subnets, verify that mDNS reflection and cross-subnet routing permit the Chromecast to communicate directly with the Emby host.
 3. **Reverse Proxy & CORS Headers**:
    - If casting through an external URL or reverse proxy (e.g. Nginx, Caddy, Cloudflare), verify that your proxy allows Cross-Origin Resource Sharing (CORS) requests originating from `https://www.gstatic.com` (the Google Cast Default Media Receiver web app).
 
@@ -150,13 +150,13 @@ If casting media to a Chromecast (or Chromecast Ultra) displays the media title 
 
 ## Diagnostic Logs
 
-To enable verbose debug logging for JellyHA, add the following to your `configuration.yaml`:
+To enable verbose debug logging for EmbyHA, add the following to your `configuration.yaml`:
 
 ```yaml
 logger:
   default: info
   logs:
-    custom_components.jellyha: debug
+    custom_components.embyha: debug
 ```
 
 Restart Home Assistant, reproduce the issue, and inspect the logs under **Settings -> System -> Logs**.
