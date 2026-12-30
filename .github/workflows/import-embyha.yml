@@ -1,0 +1,115 @@
+name: Import EmbyHA 1.0.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.repository == 'Stefan765/EmbyHA' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import EmbyHA
+        shell: bash
+        env:
+          BASE: c921be9dc652b821e159349ea623761f27259f85
+          ARCHIVE_SHA: 9d519592f98f4a95f4efc7d0931291d519db65780193dba3975b1a61d26af935
+
+        run: |
+          set -euo pipefail
+
+          python - <<'PYTHON'
+          import hashlib, json, os, subprocess, zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive = Path("EmbyHA-1.0.0-import.zip")
+          workflow = ".github/workflows/import-embyha.yml"
+          base = os.environ["BASE"]
+
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == os.environ["ARCHIVE_SHA"], "Wrong archive"
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          assert not git("status", "--porcelain"), "Working tree must be clean"
+
+          subprocess.run(
+              ["git", "merge-base", "--is-ancestor", base, "HEAD"],
+              check=True
+          )
+
+          changed = set(
+              git("diff", "--name-only", "-z", base, "HEAD")
+              .decode().split("\0")
+          ) - {""}
+
+          assert changed <= {str(archive), workflow}, "Fork contains other changes"
+
+          original = set(
+              git("ls-tree", "-r", "--name-only", "-z", base)
+              .decode().split("\0")
+          ) - {""}
+
+          def is_workflow(name):
+              return name.startswith(".github/workflows/")
+
+          with zipfile.ZipFile(archive) as z:
+              members = z.infolist()
+              names = {m.filename for m in members}
+
+              assert len(names) == len(members), "Duplicate ZIP paths"
+
+              for m in members:
+                  p = PurePosixPath(m.filename)
+
+                  assert not p.is_absolute()
+                  assert ".." not in p.parts
+                  assert ".git" not in p.parts
+                  assert (m.external_attr >> 16) & 0o170000 in (0, 0o100000)
+
+              manifest = json.loads(
+                  z.read("custom_components/embyha/manifest.json")
+              )
+
+              assert manifest["domain"] == "embyha"
+              assert manifest["version"] == "1.0.0"
+              assert not any(n.startswith("custom_components/jellyha/") for n in names)
+
+              for name in sorted(original - names):
+                  if not is_workflow(name):
+                      Path(name).unlink()
+
+              for m in members:
+                  if is_workflow(m.filename):
+                      continue
+
+                  p = Path(m.filename)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(z.read(m))
+
+                  if (m.external_attr >> 16) & 0o111:
+                      p.chmod(0o755)
+
+          archive.unlink()
+
+          assert not any(
+              p.is_file()
+              for p in Path("custom_components/jellyha").rglob("*")
+          )
+          PYTHON
+
+          git add -A
+          git diff --cached --stat
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "Port JellyHA to EmbyHA 1.0.0"
+          git push origin HEAD:main
